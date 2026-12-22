@@ -31,7 +31,7 @@ window.showSleighRoute = function(completed, onContinue, eligible) {
   const items=card.items.filter(item=>eligible.includes(item.piece));
   const level=completed;
   const earned=items.length;
-  let selected=earned-1;
+  let selected=-1;
   const sizeControl=dialog.querySelector('.cardSize');
   const rotation=dialog.querySelector('.cardRotation');
   function save(){storePostcard(card)}
@@ -96,9 +96,9 @@ window.showSleighRoute = function(completed, onContinue, eligible) {
     c.textAlign='center';
     c.fillStyle='#215744';
     c.shadowColor='#fff5db'; c.shadowBlur=3;
-    c.font='bold 44px Georgia'; c.fillText('Season’s Greetings',340,174);
+    c.font='bold 46px Georgia'; c.fillText('Gift Merge',335,93,300);
     c.shadowBlur=0;
-    c.font="italic 23px Georgia";c.fillText("from Gift Merge",340,212);
+    c.font="italic 40px Georgia";c.fillText("Season’s Greetings",340,154);
     items.forEach((p,index)=>{
       c.save();c.translate(p.x*680,p.y*920);c.rotate(p.angle || 0);
       if(!exporting && fresh.includes(p)){
@@ -150,40 +150,58 @@ window.showSleighRoute = function(completed, onContinue, eligible) {
     const item=items[selected];
     gesture={item,start:pose(),x:item.x,y:item.y,size:item.size,angle:item.angle||0};
   }
-  board.onpointerdown=e=>{
-    if(fingers.size>=2)return;
-    const p=point(e);
+  let tap=null, moved=false, multi=false, blockClick=false;
+  function hit(p){
+    return items.findLastIndex(item=>{
+      const dx=(item.x-p.x)*680,dy=(item.y-p.y)*920;
+      const cos=Math.cos(item.angle||0),sin=Math.sin(item.angle||0);
+      return Math.max(Math.abs(dx*cos+dy*sin),Math.abs(dy*cos-dx*sin))<=item.size/2;
+    });
+  }
+  dialog.onpointerdown=e=>{
+    if(e.button!==0 || fingers.size>=2)return;
+    const p=point(e), control=e.target.closest('button,input,label');
     if(!fingers.size){
-      selected=items.findLastIndex(item=>{
-        const dx=(item.x-p.x)*680,dy=(item.y-p.y)*920;
-        const cos=Math.cos(item.angle||0),sin=Math.sin(item.angle||0);
-        return Math.max(Math.abs(dx*cos+dy*sin),Math.abs(dy*cos-dx*sin))<=item.size/2;
-      });
+      blockClick=false;moved=false;multi=false;gesture=null;
+      tap={x:e.clientX,y:e.clientY,index:board.contains(e.target)?hit(p):-1,control};
     }
-    if(selected>=0){
-      fingers.set(e.pointerId,p);board.setPointerCapture(e.pointerId);begin();
+    fingers.set(e.pointerId,p);
+    if(fingers.size===2){
+      multi=true;blockClick=true;
+      if(selected<0)selected=tap.index;
+      if(selected>=0)begin();
+      refresh();
     }
-    refresh();
+    if(!control || multi)dialog.setPointerCapture(e.pointerId);
   };
-  board.onpointermove=e=>{
+  dialog.onpointermove=e=>{
     if(!fingers.has(e.pointerId))return;
+    if(!multi&&!moved){
+      if(tap.control||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5)return;
+      moved=true;
+      if(tap.index>=0){selected=tap.index;begin()}
+    }
     fingers.set(e.pointerId,point(e));
+    if(!gesture)return;
     const now=pose(),{item,start}=gesture;
     item.size=Math.max(34,Math.min(360,gesture.size*now.distance/start.distance));
-    const angle=now.angle-start.angle,ratio=item.size/gesture.size;
-    item.angle=gesture.angle+angle;
-    const dx=(gesture.x-start.x)*680,dy=(gesture.y-start.y)*920;
-    item.x=Math.max(0,Math.min(1,now.x+ratio*(dx*Math.cos(angle)-dy*Math.sin(angle))/680));
-    item.y=Math.max(0,Math.min(1,now.y+ratio*(dx*Math.sin(angle)+dy*Math.cos(angle))/920));
+    item.angle=gesture.angle+now.angle-start.angle;
+    // Pinch around the sticker's center even when the fingers are far from it.
+    item.x=Math.max(0,Math.min(1,gesture.x+now.x-start.x));
+    item.y=Math.max(0,Math.min(1,gesture.y+now.y-start.y));
     refresh();
   };
-  board.onpointerup=board.onpointercancel=board.onlostpointercapture=e=>{
+  dialog.onpointerup=dialog.onpointercancel=dialog.onlostpointercapture=e=>{
     if(!fingers.delete(e.pointerId))return;
-    if(fingers.size)begin();
-    else if(!reduced){settling=gesture.item;settleStart=performance.now();queueFrame()}
-    save();
+    if(fingers.size){if(gesture)begin();return}
+    if(!multi&&!moved&&!tap.control&&e.type==='pointerup')selected=tap.index;
+    if(gesture){save();if(!reduced){settling=gesture.item;settleStart=performance.now();queueFrame()}}
+    gesture=null;refresh();
   };
-  hint.textContent='Drag to move. Pinch to resize and twist to rotate.';
+  const suppressGestureClick=e=>{if(blockClick){e.preventDefault();e.stopImmediatePropagation()}};
+  dialog.addEventListener('click',suppressGestureClick,true);
+  dialog.addEventListener('close',()=>dialog.removeEventListener('click',suppressGestureClick,true),{once:true});
+  hint.textContent='Tap a sticker to select it. Use two fingers anywhere to move, pinch, or rotate. Tap empty space to deselect.';
   share.hidden=false;
   share.onclick=async()=>{
     try{
