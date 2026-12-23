@@ -485,3 +485,7 @@ header #score{color:#fff3d4;font-size:27px}header #best{color:#e4d3b2;font-size:
 #looseSnow{position:absolute;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
 
 #looseSnow[hidden]{display:none}
+
+/* The modal announces its heading on entry. Tab then reaches its controls. */
+#sagaTitle:focus{outline:none}
+#sagaMap .shareCard:focus-visible,#sagaMap .playNext:focus-visible{outline:none;border-radius:999px;box-shadow:0 0 0 2px #243332,0 0 0 5px #ffe09e}
