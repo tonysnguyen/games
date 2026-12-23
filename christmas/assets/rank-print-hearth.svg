@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="66" viewBox="0 0 170 66">
+  <defs>
+    <g id="stocking"><path fill="#ac6450" d="m9 5 11 1-2 12q-1 5-8 5H5c-6-1-4-8 1-8h3Z"/><path fill="#f2dfb8" d="m8 2 14 1-.5 5L7 7Z"/><path d="m12 11 3 2-3 2" fill="none"/></g>
+    <g id="bauble"><circle fill="#9ba67f" cx="12" cy="14" r="8.4"/><path fill="#dfb96a" d="M9 3h6v3H9z"/><path d="M12 3V1M5 12l3 2 3-2 3 2 4-2m-12 5q6 3 13-1" fill="none"/></g>
+    <g id="cookie"><path fill="#c49764" d="M8 8C4 2 12-2 15 3q2 3-1 5l5-1c4-1 5 3 2 5l-4 2 3 5c2 4-2 6-5 3l-3-4-3 4c-3 3-7 0-5-3l3-5-4-2c-4-2-2-6 2-5Z"/><path d="M10 5h.3m3-.1h.3m-2 7h.4m-.4 3h.4"/></g>
+    <g id="bell"><path fill="#cc963f" d="M4 17c4-2 2-6 4-10 2-4 8-4 10 0 2 4 0 8 3 10l1 2H3ZM10 20q2 5 5 0"/><path d="M12 4q-5-6-7-2 0 3 7 2 6-6 8-2 0 3-8 2Z" fill="#ad5848"/></g>
+  </defs>
+  <g stroke="#76573e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#stocking" transform="translate(8 4) rotate(-14 12 12)"/>
+    <use href="#bauble" transform="translate(51 1) rotate(17 12 12)"/>
+    <use href="#cookie" transform="translate(93 6) rotate(-8 12 12)"/>
+    <use href="#bell" transform="translate(132 3) rotate(12 12 12)"/>
+    <use href="#cookie" transform="translate(29 33) rotate(10 12 12)"/>
+    <use href="#bell" transform="translate(70 36) rotate(-15 12 12)"/>
+    <use href="#stocking" transform="translate(111 34) rotate(18 12 12)"/>
+    <use href="#bauble" transform="translate(151 36) rotate(-12 12 12)"/>
+    <use href="#bauble" transform="translate(-19 36) rotate(-12 12 12)"/>
+  </g>
+  <path fill="#a47e4a" d="m41 15 1.5 3 3 1-3 1-1.5 3-1-3-3-1 3-1zm61 32 1 2.5 3 1-3 1-1 3-1.5-3-2.5-1 2.5-1z"/>
+</svg>

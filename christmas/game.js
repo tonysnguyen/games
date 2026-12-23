@@ -134,7 +134,7 @@ function updateSceneReveal(dt){if(sceneComplete)return;if(sceneElapsed<0){if(!(a
 let paused=false,idleTime=0;
 let H=820,scale=1,state='intro',cells=[],next=[],score=0,best=0,merges=0,highest=1,selected=[],pointer=null,snapshot=null,mergeAnim=null,falls=[],particles=[],hintIds=[],hintTime=0,time=0,previous=0,rect={x:35,y:220,cell:82},rng=Date.now()>>>0,art=null;
 const mapArtSource='assets/winter-landscape.jpg';
-const giftArtSource='assets/wrapped-gifts.png';let giftArt=null,shedArt=null,foregroundArt=null,tunnelArt=null,timberArt=null;const timberSource='assets/shed-timber.jpg';const tunnelSource='assets/wooden-chute.png';const foregroundSource='assets/foreground-gifts-evergreen-painted.png';const shedSource='assets/workshop-shed.png';
+const giftArtSource='assets/wrapped-gifts.png';let giftArt=null,shedArt=null,foregroundArt=null,tunnelArt=null,timberArt=null;const timberSource='assets/shed-timber.jpg';const tunnelSource='assets/wooden-chute.png';const foregroundSource='assets/foreground-gifts-evergreen-painted.png';const shedSource='assets/workshop-shed.png?v=bare-roof';
 
 $('leaderFrame').src=shedSource;
 $('app').style.setProperty('--boost-wood',`url(${timberSource})`);if(typeof Image!=='undefined'){const image=new Image();image.onload=()=>art=image;image.src=mapArtSource;const timber=new Image();timber.onload=()=>timberArt=timber;timber.src=timberSource;const tunnel=new Image();tunnel.onload=()=>tunnelArt=tunnel;tunnel.src=tunnelSource;const fg=new Image();fg.onload=()=>foregroundArt=fg;fg.src=foregroundSource;const shed=new Image();shed.onload=()=>shedArt=shed;shed.src=shedSource;const gifts=new Image();gifts.onload=()=>giftArt=gifts;gifts.src=giftArtSource;}
@@ -571,7 +571,149 @@ function drawCaughtGnome(){if(!gnome?.hit||!fullGnomeArt)return false;const g=gn
 function drawSingleGnome(layer='front'){if(gnome?.hit&&fullGnomeArt){if(layer==='front')drawCaughtGnome();return}if(!gnome||!gnomeArt||layer!==gnome.layer)return;const g=gnome,p=gnomePose();ctx.save();if(g.clip){ctx.beginPath();ctx.rect(g.clip.x,g.clip.y,g.clip.w,g.clip.h);ctx.clip()}else if(g.kind.startsWith('roof')){const f=shedLayout;ctx.beginPath();ctx.moveTo(-W,-H);ctx.lineTo(W*2,-H);ctx.lineTo(W*2,f.y+f.h*.23);ctx.lineTo(f.x+f.w,f.y+f.h*.20);ctx.lineTo(W/2,f.y+f.h*.13);ctx.lineTo(f.x,f.y+f.h*.20);ctx.lineTo(-W,f.y+f.h*.23);ctx.closePath();ctx.clip()}else if(g.layer==='foreground'){ctx.beginPath();ctx.rect(0,0,W,g.y+2);ctx.clip()}else if(g.kind==='shedBottom'){const shelf=goalShelfLayout(),top=Math.max(shelf.top+3/scale,shedLayout.y+shedLayout.h*.835);ctx.beginPath();ctx.rect(shelf.x+4/scale,top,shelf.w-8/scale,Math.max(0,shelf.bottom-3/scale-top));ctx.clip()}ctx.translate(p.x,p.y);ctx.rotate(p.angle);if(g.layer==='front'){ctx.beginPath();ctx.rect(-p.size,-p.size*2,p.size*2,p.size*2);ctx.clip()}ctx.globalAlpha=g.hit?Math.max(0,1-(g.t-.7)/.6):1;const frame=gnomeFrames[g.variant];if(frame){const [sx,sy,sw,sh]=frame,fit=Math.min(p.size/sw,p.size*1.25/sh),gw=sw*fit,gh=sh*fit;if(!g.hit&&!reducedMotion)ctx.rotate(Math.sin(g.t*(g.variant===1?9:6))*.055);const extension=p.size*p.torso;if(extension){/* Add cloth below the original sprite; never stretch the beard or hands. */const coat=ctx.createLinearGradient(-gw*.3,0,gw*.3,0),colors=[['#125a52','#258b7c','#10483e'],['#8d231c','#cb4230','#75201b'],['#a16c17','#d19a30','#875715']][g.variant];colors.forEach((color,i)=>coat.addColorStop(i/2,color));ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(-gw*.32,gh*.02-extension);ctx.lineTo(gw*.32,gh*.02-extension);ctx.lineTo(gw*.30,gh*.22);ctx.lineTo(-gw*.30,gh*.22);ctx.closePath();ctx.fill()}ctx.drawImage(gnomeArt,sx,sy,sw,sh,-gw*.5,-gh*.78-extension,gw,gh)}if(g.hit){for(let i=0;i<5;i++){const a=i*Math.PI*2/5+g.t*5;ctx.save();ctx.translate(Math.cos(a)*p.size*.42,-p.size*(.42+p.torso)+Math.sin(a)*p.size*.14);ctx.rotate(a);ctx.fillStyle=i%2?'#fff4bb':'#ffd65c';ctx.beginPath();for(let k=0;k<10;k++){const r=(k%2?3:7)/scale;k?ctx.lineTo(Math.cos(k*Math.PI/5)*r,Math.sin(k*Math.PI/5)*r):ctx.moveTo(r,0)}ctx.closePath();ctx.fill();ctx.restore()}}ctx.restore()}
 function drawGnomeLabels(){for(const g of gnomeInspect){const saved=gnome;gnome=g;const p=gnomeHead();gnome=saved;const text={roofLeft:'Left roof',roofRight:'Right roof',roof:'Roof peak',shedBottom:'Bottom beam',frameLeft:'Inside left',frameRight:'Inside right',frameTop:'Inside top',frameBottom:'Inside bottom',sideLeft:'Left side',sideRight:'Right side'}[g.kind];ctx.save();ctx.font='bold '+10/scale+'px system-ui';ctx.textAlign='center';const x=Math.max(48,Math.min(W-48,p.x)),y=Math.max(110/scale,Math.min(H-20,p.y+g.size*.5));rounded(x-46,y-11,92,18,4,'#24180fee');ctx.fillStyle='#fff1c9';ctx.fillText(text,x,y+2);ctx.restore()}}
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale}}function cellAt(p){const x=Math.floor((p.x-rect.x)/rect.cell),y=Math.floor((p.y-rect.y)/rect.cell);return x>=0&&x<N&&y>=0&&y<N?y*N+x:-1}
-canvas.onpointerdown=e=>{if(pointer)return;if(unlockCardActive()){closeUnlockCard();return}if(paused)return;if(tapGnome(point(e))){e.preventDefault?.();return}if(state!=='playing')return;const id=cellAt(point(e));if(id<0||!activeCell(id)||!cells[id]||woodCovers[id]!==null||levelBlocks[id]===1)return;idleTime=0;hintTime=0;hintIds=[];pointer={id:e.pointerId,joined:[time]};selected=[id];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId||state!=='playing')return;const id=cellAt(point(e));if(id<0)return;if(selected.length>1&&id===selected[selected.length-2]){selected.pop();pointer.joined.pop();return}if(!selected.includes(id)&&matchingChain([...selected,id])&&adjacent(selected[selected.length-1],id)){pointer.joined.push(time);selected.push(id);chainChime(selected.length);const power=earnedSpecial(selected.length);status(power?selected.length+' gifts · Release for '+specialName(power):selected.length+' gifts connected')}};canvas.onpointerup=e=>{if(!pointer||pointer.id!==e.pointerId)return;const ids=[...selected];pointer=null;selected=[];if(ids.length>=3)merge(ids);else status('Swipe through at least 3 matching holiday pieces.')};canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(!pointer||pointer.id!==e.pointerId)return;pointer=null;selected=[]};addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea'))return;if(paused)return;if(e.key==='s')shuffle()});
+// Coordinates follow the painted roof halves and the top of the heart beam.
+const snowLedges=[[.027,.425,.204,.131],[.585,.966,.131,.204],[.071,.921,.797,.797]].map(
+ ([left,right,start,end])=>{
+  const count=Math.ceil((right-left)*150);
+  const capacity=Array.from({length:count},()=>.004);
+  for(let i=-4;i<count+5;){
+   const radius=3+Math.random()*10,height=.003+Math.random()*.012;
+   for(let j=Math.max(0,Math.ceil(i-radius));j<Math.min(count,i+radius);j++)
+    capacity[j]+=height*(1+Math.cos(Math.PI*(j-i)/radius))/2;
+   i+=Math.ceil(radius*(.7+Math.random()*.65));
+  }
+  return {left,right,start,end,capacity,depth:Array(count).fill(0)};
+ }
+);
+let snowSwipe=null;
+const fallingClumps=[];
+function ledgeY(edge,x){return edge.start+(edge.end-edge.start)*(x-edge.left)/(edge.right-edge.left)}
+// Deep roof drifts grow into the sky and spill over the fascia. The lower
+// shelf builds a smaller lip so the playing field stays usable.
+function snowLip(edge,i){
+ return Math.max(0,edge.depth[i]-edge.capacity[i])*(edge.start===edge.end?.70:.22);
+}
+function touchesDrift(edge,x,y,padding){
+ if(x<edge.left-padding||x>edge.right+padding)return false;
+ const i=Math.max(0,Math.min(edge.depth.length-1,Math.floor((x-edge.left)/(edge.right-edge.left)*edge.depth.length)));
+ const offset=y-ledgeY(edge,x);
+ return offset>=-edge.depth[i]-padding&&offset<=snowLip(edge,i)+padding;
+}
+function localSnowPoint(e){
+ const p=point(e), f=shedLayout;
+ return {x:(p.x-f.x)/f.w,y:(p.y-f.y)/f.h};
+}
+function beginSnowSwipe(e){
+ if(!sceneComplete||debugOpened||state==='intro'||state==='over'||snowSwipe)return false;
+ const p=localSnowPoint(e);
+ const edge=snowLedges.find(edge=>touchesDrift(edge,p.x,p.y,.014));
+ if(!edge)return false;
+ snowSwipe={id:e.pointerId,edge,x:p.x,y:p.y,mass:0,direction:0,crumbMass:0};
+ canvas.setPointerCapture(e.pointerId);
+ return true;
+}
+function shedParticle(particle){
+ if(fallingClumps.length>=96)fallingClumps.shift();
+ fallingClumps.push(particle);
+}
+function dropSnowClump(){
+ if(snowSwipe.mass<=0)return;
+ const {x,y,mass,direction}=snowSwipe;
+ shedParticle({x,y,r:Math.sqrt(mass)*.65,vx:direction*.12,vy:-.042});
+ snowSwipe.mass=0;
+}
+function wipeSnow(e){
+ const p=localSnowPoint(e),drag=snowSwipe,edge=drag.edge;
+ const dx=p.x-drag.x,dy=p.y-drag.y;
+ if(Math.abs(dx)+Math.abs(dy)<.002)return;
+ const steps=Math.max(1,Math.ceil(Math.min(2,Math.hypot(dx,dy))/.012));
+ const width=(edge.right-edge.left)/edge.depth.length;
+ for(let step=1;step<=steps;step++){
+  drag.x+=dx/steps;drag.y+=dy/steps;
+  if(Math.abs(dx)>.001)drag.direction=Math.sign(dx);
+  if(!touchesDrift(edge,drag.x,drag.y,.026)&&!edge.depth.some((h,i)=>h>0&&Math.abs(edge.left+(i+.5)*width-drag.x)<.022&&touchesDrift(edge,edge.left+(i+.5)*width,drag.y,.026))){dropSnowClump();continue}
+  const center=(drag.x-edge.left)/width;
+  for(let j=Math.max(0,Math.floor(center-2));j<Math.min(edge.depth.length,Math.ceil(center+2));j++){
+   const removed=edge.depth[j]*width;
+   drag.mass+=removed*.94;drag.crumbMass+=removed*.06;edge.depth[j]=0;
+  }
+  if(drag.crumbMass>.000004){
+   const r=.0015+Math.random()*.0028;
+   shedParticle({x:drag.x,y:drag.y,r,vx:drag.direction*.08+(Math.random()-.5)*.18,vy:-.035-Math.random()*.12});
+   drag.crumbMass=Math.max(0,drag.crumbMass-r*r);
+  }
+ }
+}
+function endSnowSwipe(e){
+ if(snowSwipe?.id!==e.pointerId)return false;
+ dropSnowClump();snowSwipe=null;return true;
+}
+function updateLedgeSnow(dt){
+ if(!sceneComplete)return;
+ for(const edge of snowLedges)for(let i=0;i<edge.depth.length;i++){
+  const shallow=edge.capacity[i], depth=edge.depth[i];
+  const x=(i+.5)/edge.depth.length;
+  const taper=Math.min(1,.12+Math.sin(Math.PI*x)*4);
+  const limit=shallow+taper*(edge.start===edge.end?.023:.19)*( .75+shallow*12);
+  const rate=depth<shallow?shallow/44:(limit-shallow)/240;
+  edge.depth[i]=Math.min(limit,depth+dt*rate);
+ }
+ for(let i=fallingClumps.length-1;i>=0;i--){
+  const c=fallingClumps[i];c.vy+=dt*.85;c.y+=c.vy*dt;c.x+=c.vx*dt;
+  if(shedLayout.y+(c.y-c.r)*shedLayout.h>H)fallingClumps.splice(i,1);
+ }
+}
+function drawLedgeSnow(){
+ if(!sceneComplete||!shedArt||state==='intro'||state==='over')return;
+ const f=shedLayout;ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.w,f.h);
+ for(const edge of snowLedges){
+  const w=(edge.right-edge.left)/edge.depth.length;
+  // Draw each continuous patch with one curved crest and a cool lower edge.
+  let i=0;
+  while(i<edge.depth.length){
+   if(edge.depth[i]<.00045){i++;continue}
+   const first=i;
+   while(i<edge.depth.length&&edge.depth[i]>=.00045)i++;
+   const left=edge.left+first*w,right=edge.left+i*w;
+   for(const shade of [true,false]){
+    const base=shade?.001:0;
+    ctx.beginPath();ctx.moveTo(left,ledgeY(edge,left)+base);
+    for(let j=first;j<i;j++){
+     const x=edge.left+(j+.5)*w,h=edge.depth[j]*(shade?.7:1);
+     const next=j+1<i?edge.depth[j+1]*(shade?.7:1):0;
+     ctx.quadraticCurveTo(x,ledgeY(edge,x)-h,x+w/2,ledgeY(edge,x+w/2)-(h+next)/2);
+    }
+    ctx.lineTo(right,ledgeY(edge,right)+base);
+    for(let j=i-1;j>=first;j--){
+     const x=edge.left+(j+.5)*w;
+     ctx.lineTo(x,ledgeY(edge,x)+base+snowLip(edge,j)*(shade?1:.88));
+    }
+    ctx.closePath();ctx.fillStyle=shade?'#bed4e2':'#fffaf3';ctx.fill();
+   }
+  }
+ }
+ ctx.restore();
+}
+const looseSnowCanvas=$('looseSnow'), looseSnowCtx=looseSnowCanvas.getContext('2d');
+function drawLooseSnow(){
+ const visible=fallingClumps.length>0||Boolean(snowSwipe?.mass);
+ looseSnowCanvas.hidden=!visible;
+ if(!visible)return;
+ if(looseSnowCanvas.width!==canvas.width||looseSnowCanvas.height!==canvas.height){
+  looseSnowCanvas.width=canvas.width;looseSnowCanvas.height=canvas.height;
+ }
+ const c=looseSnowCtx,f=shedLayout;
+ c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+ c.clearRect(0,0,W,H);
+ c.translate(f.x,f.y);c.scale(f.w,f.h);
+ function clump(x,y,r){
+  c.fillStyle='#bdd8e7';c.beginPath();c.ellipse(x,y,r,r*.77,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#fffaf3';c.beginPath();c.ellipse(x-r*.16,y-r*.22,r*.83,r*.58,0,0,Math.PI*2);c.fill();
+ }
+ for(const particle of fallingClumps)clump(particle.x,particle.y,particle.r);
+ if(snowSwipe?.mass)clump(snowSwipe.x,snowSwipe.y,Math.sqrt(snowSwipe.mass)*.65);
+}
+canvas.onpointerdown=e=>{if(pointer||snowSwipe)return;if(unlockCardActive()){closeUnlockCard();return}if(paused)return;if(beginSnowSwipe(e))return;if(tapGnome(point(e))){e.preventDefault?.();return}if(state!=='playing')return;const id=cellAt(point(e));if(id<0||!activeCell(id)||!cells[id]||woodCovers[id]!==null||levelBlocks[id]===1)return;idleTime=0;hintTime=0;hintIds=[];pointer={id:e.pointerId,joined:[time]};selected=[id];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(snowSwipe?.id===e.pointerId){wipeSnow(e);return}if(!pointer||pointer.id!==e.pointerId||state!=='playing')return;const id=cellAt(point(e));if(id<0)return;if(selected.length>1&&id===selected[selected.length-2]){selected.pop();pointer.joined.pop();return}if(!selected.includes(id)&&matchingChain([...selected,id])&&adjacent(selected[selected.length-1],id)){pointer.joined.push(time);selected.push(id);chainChime(selected.length);const power=earnedSpecial(selected.length);status(power?selected.length+' gifts · Release for '+specialName(power):selected.length+' gifts connected')}};canvas.onpointerup=e=>{if(endSnowSwipe(e))return;if(!pointer||pointer.id!==e.pointerId)return;const ids=[...selected];pointer=null;selected=[];if(ids.length>=3)merge(ids);else status('Swipe through at least 3 matching holiday pieces.')};canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(endSnowSwipe(e))return;if(!pointer||pointer.id!==e.pointerId)return;pointer=null;selected=[]};addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea'))return;if(paused)return;if(e.key==='s')shuffle()});
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}function grad(x,y,x2,y2,stops){const g=ctx.createLinearGradient(x,y,x2,y2);for(const [p,c]of stops)g.addColorStop(p,c);return g}function line(p,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.stroke()}
 // Bounds of each painted silhouette; atlas cells have unequal transparent margins.
 const giftBounds=[[42,139,458,347],[537,140,460,346],[1034,140,460,346],[42,547,459,351],[538,547,461,351],[1035,548,459,350]];
@@ -801,7 +943,7 @@ function draw(){if(state==='specialintro')placeSpecialIntro();drawSignSnow();dra
  ctx.fillText('Fill the candy goals below!',W/2,copyY+65);
  ctx.restore();
  }
- drawGnome('shed');drawShed();if(state!=='intro'&&state!=='over'&&(state!=='levelcomplete'||fullTimer<.6)){ctx.save();applyTrayExit();drawGoalShelf();ctx.restore();drawShedBaseBeam()}drawBeamHearts();drawShuffleHands();
+ drawGnome('shed');drawShed();if(state!=='intro'&&state!=='over'&&(state!=='levelcomplete'||fullTimer<.6)){ctx.save();applyTrayExit();drawGoalShelf();ctx.restore();drawShedBaseBeam()}drawLedgeSnow();drawBeamHearts();drawShuffleHands();
  if(state!=='intro'&&state!=='over'){
    drawChuteCounter();
  }else if($('timerDebugHit').style.display!=='none'){
@@ -842,7 +984,7 @@ function renderNoteUnlocks(){renderSpecialRecap();if(!roundNewItems.length)retur
 function showRoundNote(){const card=stage>=3?window.awardPostcardStickers?.(stage,postcardPieces()):null;const newPieces=card?.items.filter(item=>item.fresh&&postcardPieces().includes(item.piece))||[];$('recapMessage').textContent=newPieces.length===1?(newPieces[0].piece>=101?specialName(newPieces[0].piece):giftName(newPieces[0].piece))+' sticker ready on your postcard.':newPieces.length?'New stickers are ready on your postcard.':objectiveMode()==='collect'?'All gift goals filled.':objectiveMode()==='frost'?'All frozen gifts freed.':'All shipping crates cleared.';$('notePostcard').hidden=stage<3;renderNoteUnlocks();$('noteTitle').textContent='Beautifully done!';$('noteLevel').textContent='Level '+stage+' complete';$('noteRewards').innerHTML='<div class="noteReward"><svg class="controlIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-shuffle"/></svg>+1 Shuffle</div>'+(lastHeartAward?'<div class="noteReward"><svg class="controlIcon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icon-heart"/></svg>+½ Heart</div>':'');$('noteSpecials').textContent=Object.entries(roundSpecials).length?'Created this round: '+Object.entries(roundSpecials).map(([type,n])=>n+' '+specialName(Number(type))).join(' · '):'';$('roundNote').hidden=false;$('app').classList.add('roundComplete');placeRoundNote()}
 function completionSnowBurst(){if(!reducedMotion)for(let i=0;i<62;i++){const angle=Math.random()*Math.PI*2,v=75+Math.random()*170;particles.push({snowSplat:true,x:W/2,y:rect.y+rect.cell*2.05,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-60,life:.7+Math.random()*.75,r:i<18?4+Math.random()*5:1+Math.random()*2.8,star:false,color:i%3?'#f6fcff':'#c6e4f4'})}}
 function celebrate(){if(state==='levelcomplete')return;completeHeartProgress();shuffleCharges++;undoCharges++;state='levelcomplete';gnome=null;showRoundNote();fullTimer=0;snapshot=null;score+=(timedLevel()?Math.ceil(levelTime)*5:movesLeft*50);if(score>best){best=score;try{localStorage.setItem('giftMergeNextBest',best)}catch{}}status('Level '+stage+' complete! '+(objectiveMode()==='collect'?'All jellies collected.':'Shelves cleared.'))}
-function update(dt,clockDt=dt){if(debugOpened||paused)return;updateLeaderboardExit(clockDt);if(state==='over')endSceneAge+=clockDt;updateSignSnow(clockDt);updateSantaCameo(clockDt);if(unlockCardActive()){unlockCardAge+=clockDt;if(unlockCardAge>=4.5)closeUnlockCard();return;}if(updateSnowStorm(dt))return;updatePaperRoll(dt);window.GiftMotion?.update?.(dt);window.GiftRewardMotion?.update(dt);if(state==='playing'&&!pointer){idleTime+=dt;if(idleTime>7&&hintTime<=0){hintIds=hintChain();hintTime=1.8;idleTime=0}}else idleTime=0;updateHeartFlights(dt);for(const chip of iceChips)chip.t+=dt;iceChips=iceChips.filter(chip=>chip.t<.6);woodCovers=woodCovers.map(age=>age===null?null:age+dt);for(const chip of woodSplinters)chip.t+=dt;woodSplinters=woodSplinters.filter(chip=>chip.t<(chip.paper?1.1:chip.panel?.85:.65));updateSpecial(dt);updateGnome(dt);if(timedLevel()&&['playing','shuffling','merging','falling','delivering'].includes(state)&&!levelFilling&&!unlockCards.length){levelTime=Math.max(0,levelTime-clockDt);if(levelTime===0)timeout()}if(state==='opening'){openingTime+=dt;if(openingTime>=4.5){fillLevelFromChute()}}if(state==='shuffling'){shuffleAnim.t+=dt;if(shuffleAnim.t>=shuffleAnim.duration){shuffleAnim=null;settle()}}for(const burst of goalBursts)burst.t+=dt;goalBursts=goalBursts.filter(b=>b.t<.95);updateChuteSnow(dt);const wasDelivering=state==='delivering';time+=dt;if(state==='levelcomplete'){const previous=fullTimer;fullTimer+=dt;if(previous<1.12&&fullTimer>=1.12)completionSnowBurst()}if(state==='delivering'){delivery.t+=dt;if(delivery.t>=.58){const tier=delivery.tier,amount=delivery.amount,previousCount=collected[tier-1];collected[tier-1]=Math.min(goalNeed(),collected[tier-1]+amount);if(previousCount<goalNeed()&&collected[tier-1]>=goalNeed()){goalBursts.push({tier,t:0});if(objectiveMode()==='collect'&&!goalsFull())window.GiftRewardMotion?.trigger({x:delivery.x,y:delivery.y,label:'Gift box packed!',kind:'objective',reducedMotion})}packed=collected.slice(0,goalColors()).reduce((a,b)=>a+b,0);delivered+=amount;delivery=null;if(goalsFull())celebrate();else refill();refresh()}}for(const p of mergePops)p.t+=dt;mergePops=mergePops.filter(p=>p.t<.65);if(hintTime>0)hintTime-=dt;if(state==='merging'){mergeAnim.t+=dt;if(mergeAnim.t>=.18)finishMerge()}else if(state==='falling'&&!wasDelivering){mergeAnim.t+=dt;if(mergeAnim.t>=mergeAnim.duration)settle()}for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt}particles=particles.filter(p=>p.life>0)}const snowCanvas=$('snowfall'),snowCtx=snowCanvas.getContext('2d');
+function update(dt,clockDt=dt){if(debugOpened||paused)return;updateLedgeSnow(clockDt);updateLeaderboardExit(clockDt);if(state==='over')endSceneAge+=clockDt;updateSignSnow(clockDt);updateSantaCameo(clockDt);if(unlockCardActive()){unlockCardAge+=clockDt;if(unlockCardAge>=4.5)closeUnlockCard();return;}if(updateSnowStorm(dt))return;updatePaperRoll(dt);window.GiftMotion?.update?.(dt);window.GiftRewardMotion?.update(dt);if(state==='playing'&&!pointer){idleTime+=dt;if(idleTime>7&&hintTime<=0){hintIds=hintChain();hintTime=1.8;idleTime=0}}else idleTime=0;updateHeartFlights(dt);for(const chip of iceChips)chip.t+=dt;iceChips=iceChips.filter(chip=>chip.t<.6);woodCovers=woodCovers.map(age=>age===null?null:age+dt);for(const chip of woodSplinters)chip.t+=dt;woodSplinters=woodSplinters.filter(chip=>chip.t<(chip.paper?1.1:chip.panel?.85:.65));updateSpecial(dt);updateGnome(dt);if(timedLevel()&&['playing','shuffling','merging','falling','delivering'].includes(state)&&!levelFilling&&!unlockCards.length){levelTime=Math.max(0,levelTime-clockDt);if(levelTime===0)timeout()}if(state==='opening'){openingTime+=dt;if(openingTime>=4.5){fillLevelFromChute()}}if(state==='shuffling'){shuffleAnim.t+=dt;if(shuffleAnim.t>=shuffleAnim.duration){shuffleAnim=null;settle()}}for(const burst of goalBursts)burst.t+=dt;goalBursts=goalBursts.filter(b=>b.t<.95);updateChuteSnow(dt);const wasDelivering=state==='delivering';time+=dt;if(state==='levelcomplete'){const previous=fullTimer;fullTimer+=dt;if(previous<1.12&&fullTimer>=1.12)completionSnowBurst()}if(state==='delivering'){delivery.t+=dt;if(delivery.t>=.58){const tier=delivery.tier,amount=delivery.amount,previousCount=collected[tier-1];collected[tier-1]=Math.min(goalNeed(),collected[tier-1]+amount);if(previousCount<goalNeed()&&collected[tier-1]>=goalNeed()){goalBursts.push({tier,t:0});if(objectiveMode()==='collect'&&!goalsFull())window.GiftRewardMotion?.trigger({x:delivery.x,y:delivery.y,label:'Gift box packed!',kind:'objective',reducedMotion})}packed=collected.slice(0,goalColors()).reduce((a,b)=>a+b,0);delivered+=amount;delivery=null;if(goalsFull())celebrate();else refill();refresh()}}for(const p of mergePops)p.t+=dt;mergePops=mergePops.filter(p=>p.t<.65);if(hintTime>0)hintTime-=dt;if(state==='merging'){mergeAnim.t+=dt;if(mergeAnim.t>=.18)finishMerge()}else if(state==='falling'&&!wasDelivering){mergeAnim.t+=dt;if(mergeAnim.t>=mergeAnim.duration)settle()}for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt}particles=particles.filter(p=>p.life>0)}const snowCanvas=$('snowfall'),snowCtx=snowCanvas.getContext('2d');
 // Ambient snow uses its own clock so gusts continue smoothly between swipes.
 const weather = {age:0, intensity:.34, target:.34, remaining:8, fuller:false, cover:.10};
 const snowflakes = Array.from({length:88}, (_, i) => {
@@ -908,6 +1050,6 @@ function drawSnowfall(dt){if(snowCanvas.width!==canvas.width||snowCanvas.height!
  drawAmbientFlakes(dt);
  for(const p of chuteSnow){snowCtx.save();snowCtx.globalAlpha=Math.min(.8,p.life/.5);if(p.soft){const g=snowCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*2.3);g.addColorStop(0,'#fbfdffbb');g.addColorStop(1,'#f2f8ff00');snowCtx.fillStyle=g;snowCtx.fillRect(p.x-p.size*2.3,p.y-p.size*2.3,p.size*4.6,p.size*4.6)}else{snowCtx.fillStyle='#f4f9ff';snowCtx.beginPath();snowCtx.ellipse(p.x,p.y,p.size,p.size*.72,p.phase,0,Math.PI*2);snowCtx.fill()}snowCtx.restore()}
 }
-function frame(now){const elapsed=previous?Math.min(.25,Math.max(0,(now-previous)/1000||0)):0,dt=Math.min(elapsed,.035);previous=now;updateWeather(dt);updateSceneReveal(dt);updateLandingSnow(dt);updateNameCameo(dt);updateMusic(dt);update(dt,elapsed);draw();drawGnome('bottomFront');drawGnome();drawHeartFlights();drawGnomeLabels();drawUnlockCard();drawNameCameo();drawSnowfall(dt);requestAnimationFrame(frame)}const sceneDoor=document.querySelector('.doorLeaf');if(sceneDoor&&typeof getComputedStyle==='function'){const image=new Image();image.onload=image.onerror=()=>sceneDoorReady=true;image.src=getComputedStyle(sceneDoor).backgroundImage.slice(5,-2)}else sceneDoorReady=true;document.fonts?.ready.then(()=>sceneFontReady=true,()=>sceneFontReady=true);resize();cells=Array.from({length:N*N},(_,id)=>activeCell(id)?newValue():0);next=Array.from({length:3},newValue);$('app').classList.add('attract');$('best').textContent=friendTarget?(score>friendTarget?'CHALLENGE WON':'TO BEAT '+friendTarget.toLocaleString()):'BEST '+best;loadHeartProgress();requestAnimationFrame(frame);startMusic();
+function frame(now){const elapsed=previous?Math.min(.25,Math.max(0,(now-previous)/1000||0)):0,dt=Math.min(elapsed,.035);previous=now;updateWeather(dt);updateSceneReveal(dt);updateLandingSnow(dt);updateNameCameo(dt);updateMusic(dt);update(dt,elapsed);draw();drawGnome('bottomFront');drawGnome();drawHeartFlights();drawGnomeLabels();drawUnlockCard();drawNameCameo();drawSnowfall(dt);drawLooseSnow();requestAnimationFrame(frame)}const sceneDoor=document.querySelector('.doorLeaf');if(sceneDoor&&typeof getComputedStyle==='function'){const image=new Image();image.onload=image.onerror=()=>sceneDoorReady=true;image.src=getComputedStyle(sceneDoor).backgroundImage.slice(5,-2)}else sceneDoorReady=true;document.fonts?.ready.then(()=>sceneFontReady=true,()=>sceneFontReady=true);resize();cells=Array.from({length:N*N},(_,id)=>activeCell(id)?newValue():0);next=Array.from({length:3},newValue);$('app').classList.add('attract');$('best').textContent=friendTarget?(score>friendTarget?'CHALLENGE WON':'TO BEAT '+friendTarget.toLocaleString()):'BEST '+best;loadHeartProgress();requestAnimationFrame(frame);startMusic();
 window.giftNextDebug={startPaperRoll,updatePaperRoll,drawPaperRoll,tornPaperHoles,paperCellReveal,getPaperRoll:()=>paperRoll,gnomeDifficulty,nextGnomeWait,paperPatch,drawPaperCover,getCoverMaterials:()=>[...coverMaterials],setCoverMaterial:(id,type)=>coverMaterials[id]=type,difficultyCushion,concealedPiece,unlockCardLayout,dismissUnlockFromPage,knownPiece,setupDiscoveries,discoverPiece,discoveryRequired,unlockCardActive,closeUnlockCard,drawUnlockCard,getUnlocks:()=>({pieces:unlockedPieces,powers:[...unlockedPowers],covers:{...discoveryCovers},cards:[...unlockCards]}),resetUnlocks:()=>{unlockedPieces=2;unlockedPowers=new Set();unlockCards=[];discoveryCovers={}},unlockAll:()=>{unlockedPieces=7;unlockedPowers=new Set([101,102,103]);unlockCards=[];discoveryCovers={}},fullGnomeFrames,drawCaughtGnome,caughtGnomePose,woodCoverHoles,landingPose,giftFlight,objectiveMode,targetRemaining,get:()=>({movesLeft,timed:timedLevel(),objective:objectiveCopy(),obstacles:obstacleCount()}),earnedSpecial,moveBudget};window.giftMergeDebug=()=>({state,score,best,merges,highest,stage,packed,delivered,playerName,playerId,order:giftName(orderTier()),cells:[...cells],next:[...next],match:findMatch(),canUndo:!!snapshot});
 })();
