@@ -99,8 +99,9 @@ const pieceSets={
 const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');const W=480,N=5;
 // Chimes is embedded; the two additional playlist tracks are packaged in assets.
 const musicSource='assets/chimes.mp3';
-const musicPlaylist=[{title:'Chimes (Christmas Fairytale)',src:musicSource},{title:'Christmas Piano',src:'assets/christmas-piano.mp3'},{title:'Cozy Christmas',src:'assets/cozy-christmas.mp3'}];let musicTrackIndex=0;
-const openingMusic={title:'Christmas opening',src:'assets/opening-christmas.mp3'};let openingMusicFinished=false;
+const workshopSwing={title:'Workshop Swing',src:'assets/workshop-swing.wav'};
+const musicPlaylist=[{title:'Holiday Weasel',src:'assets/holiday-weasel.mp3'},{title:'Wish Background',src:'assets/wish-background.mp3'},{title:'Chimes (Christmas Fairytale)',src:musicSource},{title:'Christmas Piano',src:'assets/christmas-piano.mp3'},{title:'Cozy Christmas',src:'assets/cozy-christmas.mp3'},workshopSwing,{title:'Christmas opening',src:'assets/opening-christmas.mp3'}];let musicTrackIndex=0;
+const openingMusic=workshopSwing;let openingMusicFinished=false;
 const MUSIC_VOLUME=.14;let musicEnabled=true,musicStarted=false,musicPlaying=false,musicBlocked=false;
 // Each new page visit starts with music enabled; the footer can mute this session.
 const backgroundMusic=typeof Audio!=='undefined'?new Audio(openingMusic.src):null;
