@@ -272,7 +272,7 @@ $('rankScroll').onscroll=syncRankAnchor;
 let rankScrollFrame=0;
 $('rankAnchor').onclick=()=>{const scroll=$('rankScroll'),row=scroll.querySelector?.('#rankSelf');if(!row)return;const r=row.getBoundingClientRect(),s=scroll.getBoundingClientRect(),from=scroll.scrollTop,to=Math.max(0,Math.min(scroll.scrollHeight-scroll.clientHeight,from+r.top-s.top-(scroll.clientHeight-r.height)/2));cancelAnimationFrame(rankScrollFrame);if(reducedMotion){scroll.scrollTop=to;syncRankAnchor();return}const start=performance.now(),duration=Math.min(1150,600+Math.abs(to-from)*.12);function step(now){const t=Math.min(1,(now-start)/duration),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;scroll.scrollTop=from+(to-from)*e;syncRankAnchor();if(t<1)rankScrollFrame=requestAnimationFrame(step)}rankScrollFrame=requestAnimationFrame(step)};
 $('rankScroll').addEventListener?.('pointerdown',()=>cancelAnimationFrame(rankScrollFrame),{passive:true});$('rankScroll').addEventListener?.('wheel',()=>cancelAnimationFrame(rankScrollFrame),{passive:true});
-function renderRanks(entries){const rows=[];ownRankIndex=entries.findIndex(v=>v.playerId===playerId);for(let i=0;i<Math.min(100,Math.max(3,entries.length));i++){const entry=entries[i],own=i===ownRankIndex;rows.push('<li class="rankRow '+(i<3?'podium '+podiumClasses[i]+' ':'')+(!entry?'emptyRank ':'')+(own?'selfRank':'')+'"'+(own?' id="rankSelf"':'')+'><span class="rankIcon">'+rankIcon(i+1)+'</span><span class="rankNameBand"><span class="rankNameText">'+safeText(entry?.name||'Open spot')+'</span></span><strong>'+safeText(entry?Number(entry.score).toLocaleString():'—')+'</strong></li>')} $('rankRows').innerHTML=rows.join('');const own=entries[ownRankIndex];
+function renderRanks(entries){const rows=[];ownRankIndex=entries.findIndex(v=>v.playerId===playerId);for(let i=0;i<Math.max(3,entries.length);i++){const entry=entries[i],own=i===ownRankIndex;rows.push('<li class="rankRow '+(i<3?'podium '+podiumClasses[i]+' ':'')+(!entry?'emptyRank ':'')+(own?'selfRank':'')+'"'+(own?' id="rankSelf"':'')+'><span class="rankIcon">'+rankIcon(i+1)+'</span><span class="rankNameBand"><span class="rankNameText">'+safeText(entry?.name||'Open spot')+'</span></span><strong>'+safeText(entry?Number(entry.score).toLocaleString():'—')+'</strong></li>')} $('rankRows').innerHTML=rows.join('');const own=entries[ownRankIndex];
 const pin=$('rankAnchor');
 pin.classList.remove(...podiumClasses);
 if(own && ownRankIndex<3)pin.classList.add(podiumClasses[ownRankIndex]);
@@ -305,11 +305,11 @@ $('shareRun').onclick=async()=>{
 async function showLeaderboard(){$('friendLink').hidden=true;$('shareRun').hidden=score<1;$('shareRun').textContent='Challenge a friend';if(score>best){best=score;try{localStorage.setItem('giftMergeNextBest',best)}catch{}}$('app').classList.add('gameover');const request=++leaderRequest;const localRanks=localPlayerRanks();renderRanks(localRanks);$('leaderStatus').textContent='This device · checking online scores…';if(typeof fetch!=='function'){$('leaderStatus').textContent='Saved on this device · online sync unavailable';return}
  const own=localRanks.find(row=>row.playerId===playerId);
  try{
-  const {syncScores}=await import('./leaderboard.mjs');
+  const {syncScores}=await import('./leaderboard.mjs?v=all-player-scores');
   const entries=await syncScores(own);
   if(request!==leaderRequest||state!=='over')return;
   renderRanks(entries.map(row=>({...row,name:typeof row.name==='string'&&allowedPlayerName(row.name)?row.name:'Player'})));
-  $('leaderStatus').textContent=entries.length?'Online · top 100 players':'Online · first score still open';
+  $('leaderStatus').textContent=entries.length?'Online · '+entries.length+' ranked player'+(entries.length===1?'':'s'):'Online · first score still open';
  }catch(error){
   if(request!==leaderRequest||state!=='over')return;
   const code=error?.code||'';

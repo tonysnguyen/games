@@ -1,6 +1,6 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth, signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore, collection, doc, runTransaction, query, orderBy, limit, getDocsFromServer} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore, collection, doc, runTransaction, query, orderBy, startAfter, limit, getDocsFromServer} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp({
   projectId: 'tony-arcade',
@@ -28,10 +28,36 @@ export async function syncScores(player) {
         tx.set(ref, {playerName: player.name, score});
     });
   }
-  const top = await getDocsFromServer(query(scores, orderBy('score','desc'), limit(100)));
-  return top.docs.map(row => ({
-    playerId: row.id === uid ? player?.playerId : row.id,
-    name: row.data().playerName || row.data().name,
-    score: row.data().score
-  }));
+  const [current, legacy] = await Promise.all([
+    readScores(scores),
+    readScores(collection(db, 'giftMergeScores')).catch(error => {
+      if (error.code !== 'permission-denied') throw error;
+      return [];
+    })
+  ]);
+  const players = new Map();
+  for (const row of [...current, ...legacy]) {
+    const previous = players.get(row.id);
+    const data = row.data();
+    if (previous) previous.score = Math.max(previous.score, data.score);
+    else players.set(row.id, {
+      playerId: row.id === uid ? player?.playerId ?? uid : row.id,
+      name: data.playerName,
+      score: data.score
+    });
+  }
+  return [...players.values()].sort((a, b) => b.score - a.score);
+}
+
+async function readScores(source) {
+  const rows = [];
+  let cursor;
+  for (;;) {
+    const constraints = [orderBy('score', 'desc')];
+    if (cursor) constraints.push(startAfter(cursor));
+    const page = await getDocsFromServer(query(source, ...constraints, limit(100)));
+    rows.push(...page.docs);
+    if (page.size < 100) return rows;
+    cursor = page.docs[page.size - 1];
+  }
 }
