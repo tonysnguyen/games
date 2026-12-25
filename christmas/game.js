@@ -301,7 +301,22 @@ $('shareRun').onclick=async()=>{
    const input=$('friendLink');input.value=url;input.hidden=false;input.focus();input.select();
  }
 };
-async function showLeaderboard(){$('friendLink').hidden=true;$('shareRun').hidden=score<1;$('shareRun').textContent='Challenge a friend';if(score>best){best=score;try{localStorage.setItem('giftMergeNextBest',best)}catch{}}$('app').classList.add('gameover');const request=++leaderRequest;const localRanks=localPlayerRanks();renderRanks(localRanks);$('leaderStatus').textContent='This device · checking online scores…';if(typeof fetch!=='function'){$('leaderStatus').textContent='This device · online leaderboard not connected';return}try{const response=await fetch('https://firestore.googleapis.com/v1/projects/tony-arcade/databases/(default)/documents:runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'giftMergeNextScores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}}),signal:AbortSignal.timeout(6000)});if(!response.ok)throw Error('Unavailable');const data=await response.json();const entries=data.filter(v=>v.document).map(v=>{const f=v.document.fields||{};return{playerId:v.document.name.split('/').pop(),name:allowedPlayerName(f.playerName?.stringValue||f.name?.stringValue||'')?(f.playerName?.stringValue||f.name?.stringValue):'Player',score:Number(f.score?.integerValue||f.score?.doubleValue||0)}}).filter(v=>Number.isFinite(v.score)&&v.score>=0);if(request!==leaderRequest||state!=='over')return;if(entries.length){renderRanks(entries);$('leaderStatus').textContent='Online · top 100 players'}else{$('leaderStatus').textContent='This device · no online scores yet'}}catch{if(request===leaderRequest&&state==='over')$('leaderStatus').textContent='This device · online leaderboard not connected'}}
+async function showLeaderboard(){$('friendLink').hidden=true;$('shareRun').hidden=score<1;$('shareRun').textContent='Challenge a friend';if(score>best){best=score;try{localStorage.setItem('giftMergeNextBest',best)}catch{}}$('app').classList.add('gameover');const request=++leaderRequest;const localRanks=localPlayerRanks();renderRanks(localRanks);$('leaderStatus').textContent='This device · checking online scores…';if(typeof fetch!=='function'){$('leaderStatus').textContent='Saved on this device · online sync unavailable';return}
+ const own=localRanks.find(row=>row.playerId===playerId);
+ try{
+  const {syncScores}=await import('./leaderboard.mjs');
+  const entries=await syncScores(own);
+  if(request!==leaderRequest||state!=='over')return;
+  renderRanks(entries.map(row=>({...row,name:typeof row.name==='string'&&allowedPlayerName(row.name)?row.name:'Player'})));
+  $('leaderStatus').textContent=entries.length?'Online · top 100 players':'Online · first score still open';
+ }catch(error){
+  if(request!==leaderRequest||state!=='over')return;
+  const code=error?.code||'';
+  const reason=code==='permission-denied'?'leaderboard access denied':code.startsWith('auth/')?'leaderboard sign-in unavailable':'online sync unavailable';
+  $('leaderStatus').textContent='Saved on this device · '+reason;
+  console.warn('Gift Merge leaderboard:',code||error.message);
+ }
+}
 function openDebug(){if(state==='intro')return;debugOpened=true;$('debugLevel').value=stage;$('debugPanel').classList.remove('hidden');$('debugClose').focus?.()}
 function closeDebug(){gnomeInspect=[];$('gnomeInspectBar').hidden=true;debugOpened=false;$('debugPanel').classList.add('hidden')}
 function debugLoadLevel(level){loadPlayArt();unlockCards=[];unlockCardAge=0;$('unlockContinue').hidden=true;continueState=null;heartFlights=[];gnome=null;gnomeWait=10+Math.random()*5;stage=Math.max(1,Math.min(99,Math.floor(Number(level)||1)));collected=Array(7).fill(0);packed=0;fullTimer=0;delivery=null;shuffleAnim=null;goalBursts=[];snapshot=null;selected=[];pointer=null;particles=[];$('over').classList.add('hidden');$('intro').classList.add('hidden');$('app').classList.remove('gameover');$('app').classList.remove('attract');$('shedDoors').classList.add('opened');stockBoard();next=Array.from({length:3},newValue);fillLevelFromChute();closeDebug()}
