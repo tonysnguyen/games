@@ -492,3 +492,13 @@ header #score{color:#fff3d4;font-size:27px}header #best{color:#e4d3b2;font-size:
 
 #roundNote:not([hidden]){display:flex;flex-direction:column}
 #roundNote .noteContent{min-height:0;max-height:100%;margin-block:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
+
+/* The two door halves share a lightweight signature reveal on touch devices. */
+@media (hover:none) and (pointer:coarse){
+ .magicSignature .magicLine i{display:none!important}
+ .attract .magicSignature .magicLine>span{animation:signatureWrite 1.6s .5s ease-out both}
+ .attract .magicSignature .magicSecond>span{animation-delay:2.1s}
+}
+@media (prefers-reduced-motion:reduce){
+ .attract .magicSignature .magicLine>span{animation:none;clip-path:none;opacity:1}
+}
