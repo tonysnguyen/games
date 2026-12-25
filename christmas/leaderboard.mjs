@@ -12,7 +12,7 @@ const db = getFirestore(app);
 const scores = collection(db, 'giftMergeNextScores');
 let signingIn;
 
-export async function syncScores(player) {
+export async function saveScore(player) {
   await auth.authStateReady();
   if (!auth.currentUser) {
     signingIn ??= signInAnonymously(auth).finally(() => { signingIn = null; });
@@ -28,6 +28,11 @@ export async function syncScores(player) {
         tx.set(ref, {playerName: player.name, score});
     });
   }
+  return uid;
+}
+
+export async function syncScores(player) {
+  const uid = await saveScore(player);
   const [current, legacy] = await Promise.all([
     readScores(scores),
     readScores(collection(db, 'giftMergeScores')).catch(error => {

@@ -1,0 +1,7 @@
+Cover greeting update — built-in image generation, text-localization edit.
+
+In-game edit prompt: Change ONLY Merry Christmas to A Little Holiday Magic on the upper curved banner, in matching raised cream/gold carved serif lettering. Preserve the door edges, center seam, hinges, tree, holly, wood grain, Gift Merge title and blank signature area. Preserve transparency.
+
+Share-cover edit prompt: Replace only Merry Christmas with A Little Holiday Magic on the curved banner, preserving the landscape framing, tree, carving, holly, warm wood and From Tony, Amy and Major signature and both paw prints. No game title or center seam.
+
+Project assets: workshop-doors-holiday-magic.png (embedded in index.html) and holiday-magic-share-cover.png (referenced by sharing metadata). Original artwork retained.

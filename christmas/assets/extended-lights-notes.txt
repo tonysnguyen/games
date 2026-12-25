@@ -1,0 +1,5 @@
+Built-in image generation edit of midground-trees-lights.png. Prompt: preserve transparent snowy trees, composition and bulb style; extend the upper left light strand to 60% canvas width and the right strand leftward near the moon at 66.5% width, 5.8% height; no moon added, no change below the upper 12%. Asset: midground-trees-lights-extended.png. The 62% source split preserves separate left/right entrances.
+
+Follow-up built-in image edit: replace the wavy left extension with a single smooth upward sweep exiting the top edge near 60% width; preserve the trees, bulbs and transparency. Output: midground-trees-lights-smooth.png. Moon overlap is secondary to cable shape.
+
+Final right-tree image edit: restore full natural upper foliage with no straight clipping edge, remove the extra cable over the moon and detached bulb, and continue one smooth light cable along the right branches off the top edge. Preserve the left tree/strand and transparency. Source: midground-trees-lights-smooth.png; output: midground-trees-lights-right-complete.png. The failed rectangular runtime crop was removed.
