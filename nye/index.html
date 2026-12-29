@@ -1,0 +1,300 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Midnight Spin • 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090617;color:#fff4ce;font: bold 16px system-ui;text-align:center;overflow:hidden}main{position:relative;margin:auto;width:min(100%,580px);height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#aa4279,#342165 43%,#080a25 86%)}
+canvas,.drape,section{position:absolute;inset:0;width:100%;height:100%}canvas{touch-action:none}
+.drape{width:50.2%;background:linear-gradient(#16001899,transparent 38%,#18001699),repeating-linear-gradient(92deg,#28041c,#921437 5%,#bc2946 8%,#720828 14%,#31011a 21%);transition:translate .48s ease;--exit:-105%}
+#right{left:auto;transform:scaleX(-1);--exit:105%}
+.open .drape{translate:var(--exit);animation:part 1s both}
+@keyframes part{0%{translate:0;scale:1;animation-timing-function:ease-out}14%{translate:0;scale:1.055 .985;animation-timing-function:cubic-bezier(.58,0,.18,1)}100%{translate:var(--exit);scale:.76 1.06}}
+.drape{height:103%;top:-1.5%}
+@media(prefers-reduced-motion:reduce){.open .drape{animation:none}}
+section{display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:auto;padding:16px;transition:opacity .25s;background:radial-gradient(ellipse,#240320aa,transparent 80%)}.open #intro,[hidden]{opacity:0;pointer-events:none;visibility:hidden}
+small{font-size:11px;text-transform:uppercase;letter-spacing:3px;color:#ffe29d}h1{font:900 min(15vw,9vh,78px)/.9 Georgia;margin:3vh 0 1vh;letter-spacing:-.055em;background:linear-gradient(#fffde7,#ffca70 42%,#fff5c8 65%,#e4973e);background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #530f23)}
+p{font:500 15px/1.5 system-ui;margin:2.5vh auto}form,article{width:min(100%,340px)}input,button{font:bold 17px system-ui;text-align:center;border-radius:16px;width:100%;padding:15px;border:1px solid #ffc776}input{background:#20091dcc;color:white}input::placeholder{color:#e3beca}button{background:linear-gradient(#fff1b5,#ffb33f);color:#431728;box-shadow:0 5px #9b461e;margin-top:13px;cursor:pointer}button:active{transform:translateY(3px)}button.link{background:none;border:0;color:#ffe6b0;box-shadow:none;font-size:14px;padding:10px}
+#hud{position:absolute;top:max(15px,env(safe-area-inset-top));width:100%;pointer-events:none}strong{display:block;font-size:36px;font-variant-numeric:tabular-nums}#end{background:#09061d88}article{background:#100f30f5;border:1px solid #cca566;border-radius:25px;padding:20px;max-height:94%;overflow:auto}h2{font: bold 32px Georgia;margin:6px}#list{max-height:26vh;overflow:auto;margin:12px auto}#list div{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #ffffff22}#status{font-size:12px;color:#cebee6}
+@media(max-height:490px){section{justify-content:flex-start}h1{margin:6px}p{margin:6px}}
+#end.tower{background:none;padding:0;top:calc(8% + 11px);height:calc(92% - 11px);width:92%;left:4%;overflow:hidden}
+.tower article{width:100%;height:100%;max-height:none;display:flex;flex-direction:column;align-items:center;flex:none;padding:clamp(8px,1.9dvh,20px) 0 max(8px,env(safe-area-inset-bottom));border:0;border-radius:0;background:none;text-shadow:0 2px 4px #000}
+.tower article>*{flex:none;width:84%}
+.tower .billboard{position:relative;width:89%;padding:clamp(9px,1.25dvh,13px) 8px;background:radial-gradient(#e1eaff12 .75px,transparent 1px) 0 0/4px 4px,linear-gradient(155deg,#251b44,#090d24 74%);border:3px solid #343648;border-radius:4px;box-shadow:0 0 0 2px #050613,0 6px 0 #060815,0 10px 14px #0008,inset 0 0 0 1px #dfa963,inset 0 0 20px #df744522}
+.billboard:before,.billboard:after{position:absolute;left:3%;right:3%;height:5px;background:radial-gradient(circle,#ffebad 1.2px,transparent 1.8px) center/14px 5px;filter:drop-shadow(0 0 3px #ffa943)}
+.tower .billboard:before{content:"";top:3px}.tower .billboard:after{content:"";bottom:3px}
+.tower h2{font-size:min(6vw,3.5dvh,30px);color:#ffecad;text-shadow:0 0 14px #ffaa4480;margin:2px 0}
+.tower #result{font-size:min(8.5vw,4.7dvh,40px);line-height:1.15}
+.tower p{margin:2px auto 0;overflow-wrap:anywhere;font-size:min(14px,3.5vw)}
+.tower .standings{flex:1 1 0;min-height:100px;display:flex;flex-direction:column;margin-top:clamp(13px,1.9dvh,19px);padding:11px 12px 8px;border:0;border-radius:10px;background:linear-gradient(#21111fd9,#110c16bf,#190e18db);box-shadow:0 4px 12px #0006}
+.tower #list{flex:1 1 0;min-height:0;max-height:none;width:100%;overscroll-behavior:contain;touch-action:pan-y}
+.tower #list div{border-color:#c7d3ff38}
+.tower #status{color:#e5defb;font-weight:600}
+.tower #back{margin-top:6px;text-shadow:0 1px 4px #000,0 0 8px #000}
+@media(max-height:570px){.tower article{padding-block:6px}.tower .billboard{padding:7px}.tower .billboard small{font-size:9px}.tower #msg{margin:0;font-size:12px}.tower #result,.tower #title{display:inline;font-size:17px;margin:0 3px}.tower .billboard small{display:block}.tower button{padding:6px;margin-top:6px}.tower #list{margin:4px auto}.tower .standings{padding:6px;margin-top:12px;min-height:82px}}
+#list div{gap:8px;overflow-wrap:anywhere;text-align:left}#list b{color:#77faff}
+#end[hidden],button[hidden]{display:none}
+</style>
+<main id=stage><canvas id=sky></canvas><div id=hud hidden><small>Lights lit</small><strong id=total>0</strong></div>
+<div class=drape></div><div class=drape id=right></div>
+<section id=intro><small>✦　Times Square　✦</small><h1>Midnight<br>Spin</h1><small>━━　2027　━━</small>
+<p>Tap a bulb to light it. Tap again to recolor.<br>Swipe to spin and find more bulbs.</p>
+<form id=start><input id=nick placeholder="Enter your name" aria-label="Leaderboard name" maxlength=16 required pattern=".*\S.*" autocomplete=off><button>Start New Year’s Eve ✦</button></form>
+<button class=link id=ranks>View leaderboard</button></section>
+<section id=end hidden><article><header class=billboard><small>✦　2027　✦</small><h2 id=title></h2><strong id=result></strong><p id=msg></p></header><div class=standings><small>Leaderboard</small><div id=list></div><div id=status></div></div><button id=again>Start event again</button><button class=link id=back>Back to curtains</button></article></section></main>
+<script>
+const firebaseConfig = {
+ apiKey:"AIzaSyB3gFzKBn-Bycboo0AvW0wvADcuVti7I30",
+ authDomain:"poker-night-4ae55.firebaseapp.com",
+ databaseURL:"https://poker-night-4ae55-default-rtdb.firebaseio.com",
+ projectId:"poker-night-4ae55",
+ storageBucket:"poker-night-4ae55.firebasestorage.app",
+ messagingSenderId:"808982864631",
+ appId:"1:808982864631:web:9c11df61af582da72469f2"
+};
+const $=id=>document.getElementById(id), c=$('sky'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random
+let w,h,r,mode='idle',angle=0,speed=0,score=0,begin=0,last=0,drag=null,player='',sparks=[],online=null,watch=null,session=0
+function resize(){w=c.clientWidth;h=c.clientHeight;r=Math.min(w*.39,h*.188);let d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}
+resize();onresize=resize
+let dots=[],stars=Array.from({length:120},()=>[rand(),rand(),rand()*2])
+const cols=32, palette=['#ffc444','#3bedff','#ff509b','#94ff61','#bf83ff']
+let targets=[],rockets=[],camera=0
+for(let j=-7;j<=7;j++)for(let i=0;i<cols;i++)dots.push({a:(i+(j&1)*.5)*tau/cols,y:Math.sin(j*tau/cols),s:Math.cos(j*tau/cols),color:-1})
+function circle(x,y,size,color){g.beginPath();g.arc(x,y,size,0,tau);g.fillStyle=color;g.fill()}
+function label(t,y,size,color='#fff1b4'){g.fillStyle=color;g.font='900 '+size+'px system-ui';g.textAlign='center';g.fillText(t,0,y)}
+let powder=0,loose=[],meteor=null,nextStar=0
+function winterSky(t){
+let radius=Math.min(w*.049,h*.032)
+g.save();g.translate(.165*w,.108*h);g.rotate(-.38)
+let glow=g.createRadialGradient(0,0,0,0,0,3*radius)
+glow.addColorStop(0,'#dceaff32');glow.addColorStop(1,'#dceaff00')
+g.fillStyle=glow;g.fillRect(-3*radius,-3*radius,6*radius,6*radius)
+g.fillStyle='#fff6dd88';g.beginPath();g.arc(0,0,radius,Math.PI/2,Math.PI*1.5)
+g.ellipse(0,0,radius*.54,radius,0,Math.PI*1.5,Math.PI/2,true);g.fill();g.restore()
+if(t>=nextStar){
+meteor={start:t,x:.35+rand()*.6,y:.04+rand()*.15}
+nextStar=t+5100+rand()*4800}
+if(!meteor)return
+let f=(t-meteor.start)/950
+if(f>=1){meteor=null;return}
+for(let j=0;j<32;j++){
+let k=f-j*.007
+if(k<0)break
+g.globalAlpha=Math.sin(Math.PI*f)*(1-j/32)*.86
+circle(w*(meteor.x-k*.34),h*meteor.y+w*k*.18,1.6-j*.038,'#e2f6ff')}
+g.globalAlpha=1}
+function drift(x,y,width,depth,curve=false){
+if(depth<.1)return
+g.beginPath()
+for(let side of [1,-1])for(let i=0;i<=50;i++){
+let a=(i/25-1)*side,dx=a*width/2
+let base=curve?-Math.sqrt(r*r-dx*dx):0
+let thick=depth*(1+.11*Math.sin(17*a)+.08*Math.cos(35*a))*(curve?1-a*a:1-a**12)
+g.lineTo(x+dx,y+base+(side===1?-thick:thick*.32))}
+g.fillStyle='#dcefffeb';g.fill()}
+function ballSnow(dt,y,moving){
+if(moving&&powder>.25){
+for(let i=0;i<8+powder*3;i++){
+let dx=(rand()-.5)*r*1.28
+loose.push({x:dx,y:y-Math.sqrt(r*r-dx*dx),vx:dx*2.6+speed*23+(rand()-.5)*90,vy:-45-rand()*130,life:1,size:1+rand()*2.5})}}
+powder=moving?0:Math.min(r*.067,powder+dt*1.45)
+drift(0,y,r*1.32,powder,true)
+for(let p of loose){p.vy+=470*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt
+circle(p.x,p.y,p.size*Math.max(0,p.life),'#eefaff')}
+loose=loose.filter(p=>p.life>0)}
+function saucer(seconds){
+if(seconds<10||seconds>=17)return
+let approach=Math.max(0,1-(seconds-10)/2.4)**3
+let exit=Math.max(0,(seconds-15.5)/1.5)**2
+let x=w*(.78+.39*approach+.49*exit+.013*Math.sin(seconds*2))
+let y=h*(.166-.06*approach-.14*exit)+4*Math.sin(seconds*3.4)
+g.save();g.translate(x,y);g.rotate(.14-.34*exit+.065*Math.sin(seconds*3))
+let scale=Math.min(w/430,h/650,1.18)
+g.scale(scale,scale)
+function oval(x,y,a,b,color){
+g.beginPath();g.ellipse(x,y,a,b,0,0,tau);g.fillStyle=color;g.fill()}
+g.shadowColor='#7bf7db';g.shadowBlur=9
+oval(0,5,15,3,'#8dffe5')
+g.shadowBlur=0
+oval(0,-3,16,14,'#86e4de')
+oval(0,-3,14.5,12.5,'#20445c')
+let look=-2+Math.sin(seconds*3)
+oval(look,-6,7,7,'#adf390')
+for(let side of [-1,1])oval(look+side*3,-6,1.5,2.4,'#172138')
+oval(7,-12,3,1.4,'#efffffaa')
+oval(0,1,29,7,'#402444')
+oval(0,-1,29,6,'#b9949d')
+oval(0,-2,26,4,'#ffe1ae')
+oval(0,0,28,4,'#725372')
+for(let i=-3;i<=3;i++){
+let bright=(Math.floor(seconds*6)+i)%7===0
+circle(i*7,2.2-i*i*.28,bright?2.3:1.5,bright?'white':i%2?'#ff92bf':'#84ffdf')}
+g.restore()}
+function weather(t){
+winterSky(t)
+for(let i=0;i<6;i++){
+let x=((i*.37+t*(.000009+i*.000001))%1.8-.4)*w
+g.save();g.translate(x,h*(.12+i*.102-camera*.09));g.scale(w*.28,h*.056)
+for(let [dx,dy,radius] of [[-.62,.18,.69],[0,-.15,1],[.58,.1,.74]]){
+let mist=g.createRadialGradient(dx,dy,0,dx,dy,radius)
+mist.addColorStop(0,i%2?'#baaad52e':'#8796cf39');mist.addColorStop(1,'#918ed000')
+g.fillStyle=mist;g.fillRect(dx-radius,dy-radius,radius*2,radius*2)}
+g.restore()}
+for(let [x,y,z] of stars.slice(0,64)){
+let drift=t*.009+Math.sin(t*.001+x*20)*11
+circle((x*w+drift+w)%w,(y*h+t*(.019+z*.016))%h,.5+z*.55,'#edf6ffac')}}
+// Schedule a single change across each facade, independent of window count.
+function rooms(n,delay,occupied){
+return {panes:Array.from({length:n},(_,i)=>({on:occupied.includes(i)||rand()<.11,person:occupied.includes(i)})),delay,next:0}}
+const crown=rooms(84,6800,[15,68]),tower=rooms(450,5300,[58,141,180]),skyline=rooms(396,10500,[5,376])
+tower.panes[180].featured=true
+function updateRooms(block,t){
+if(t<block.next)return
+if(block.next){
+let lit=block.panes.filter(p=>p.on).length
+let choices=block.panes.filter(p=>!p.person&&p.on===(lit>block.panes.length*.11))
+let p=choices[Math.floor(rand()*choices.length)]
+if(p){p.on=!p.on;p.changed=t}}
+block.next=t+block.delay*(1+rand()*.7)}
+function windowPane(p,x,y,width,height,t,distant=false){
+g.fillStyle=distant?'#192339':'#0a1021';g.fillRect(x,y,width,height)
+let fade=p.changed?Math.min(1,(t-p.changed)/1300):1
+g.globalAlpha=p.on?fade:1-fade
+if(g.globalAlpha>0){g.fillStyle=distant?'#a68157':'#c48e51';g.fillRect(x,y,width,height)}
+g.globalAlpha=1
+if(!p.person)return
+let cx=x+width*.54,radius=Math.min(width*.14,height*.102)
+circle(cx,y+height*.4,radius,p.featured?'#0c1029ae':'#0c102950')
+g.fillStyle=p.featured?'#0c1029ae':'#0c102950';g.beginPath()
+g.roundRect(cx-radius*1.85,y+height*.49,radius*3.7,height*.51,[radius*1.6,radius*1.6,0,0]);g.fill()}
+function facade(width,top,height,cols,rows,t){
+let block=cols===14?crown:tower;updateRooms(block,t)
+let left=-width/2,dx=width/cols,dy=height/rows
+g.fillStyle='#101629';g.fillRect(left,top,width,height)
+for(let i=0;i<cols;i++){
+let x=left+i*dx
+g.fillStyle=i%3?'#222b40':'#3b4058';g.fillRect(x,top,1.2,height)
+for(let j=0;j<rows;j++){
+let y=top+j*dy
+g.fillStyle='#030615';g.fillRect(x+dx*.14,y+dy*.13,dx*.76,dy*.72)
+windowPane(block.panes[j*cols+i],x+dx*.21,y+dy*.21,dx*.63,dy*.6,t)
+g.fillStyle='#34405b';g.fillRect(x+dx*.14,y+dy*.85,dx*.76,1)}}
+g.fillStyle='#01041388';g.fillRect(left,top,width,6)}
+function launch(side){
+let target=side===.5?.25+rand()*.5:side<.5?.28+rand()*.19:.53+rand()*.19
+rockets.push({side,target,top:.075+rand()*.29,age:0,duration:.56+rand()*.31})}
+function flight(q,u){
+return [w*(q.side+(q.target-q.side)*u),h*(.76-(.76-q.top)*u*(2-u))]}
+function burst(x,y){let color=['#ffce65','#ff6aaa','#70ffff'][Math.floor(rand()*3)]
+for(let i=0;i<65;i++){let a=rand()*tau,v=rand()*220;sparks.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),life:1,color})}}
+function frame(t){
+if(mode==='idle')return
+if(mode==='done'&&camera===1&&t-last<100){requestAnimationFrame(frame);return}
+let dt=Math.min(.06,(t-last)/1000);last=t
+let active=mode==='play'&&t>=begin, f=mode==='idle'?0:Math.max(0,Math.min(1,(t-begin)/30000))
+let elapsed=t-begin-30000
+if(active&&f===1){mode='done';active=false;drag=null;finish()}
+let u=mode==='done'?Math.max(0,Math.min(1,(elapsed-3100)/1450)):0
+camera=u*u*(3-2*u)
+if(mode==='done')$('end').style.transform='translateY('+((1-camera)*h*.9)+'px)'
+let step=active?speed*dt:mode==='done'?dt*(2.4+1.6*Math.exp(-elapsed/900)):0;angle+=step;speed*=Math.exp(-dt*1.6)
+let y=h*.14+r+f*(h*.62-2*r)
+g.clearRect(0,0,w,h)
+for(let [x,b,z] of stars)circle(x*w,b*h,z,'#ffeaff99')
+weather(t)
+if(active)saucer((t-begin)/1000)
+let snowDepth=Math.min(6,Math.max(0,(t-begin)/4500))
+updateRooms(skyline,t)
+g.save();g.translate(0,-camera*h*.19);for(let i=0;i<18;i++){let x=w*i/18,b=h*(.58+.24*Math.abs(Math.sin(i*71)));g.fillStyle='#070b1a';g.fillRect(x,b,w/18+1,h);g.fillRect(x+7,b-17,2,18);drift(x+w/36,b,w/18,snowDepth*.44)
+for(let k=0;k<22;k++){
+let pane=skyline.panes[i*22+k],wx=x+w/18*(k%2?.59:.17),wy=b+6+Math.floor(k/2)*11,ww=w/18*.24
+if((i===1&&k>=4&&k<=7)||(i===16&&k>=8&&k<=11)){
+g.globalAlpha=.55+.17*Math.sin(t*(i===1?.0011:.00082)+i)
+g.fillStyle=i===1?'#e88cbc':'#79bbfc';g.fillRect(wx,wy,ww,6);g.globalAlpha=1
+}else windowPane(pane,wx,wy,ww,pane.person?8:5,t,true)}}
+g.restore();g.save();g.translate(w/2,-camera*h*.9)
+for(let i=-6;i<=6;i++){g.fillStyle='hsl(225 35% '+(82-8*Math.abs(i+2))+'%)';g.fillRect(i,h*.12,1,h)}
+circle(0,h*.12,8,'#ffce75')
+facade(w*.72,h*.76,h*.23,14,6,t)
+if(camera>0)facade(w*.93,h*.98,h,18,25,t)
+for(let [top,width] of [[.76,.75],[.98,.96]]){
+g.fillStyle='#020513';g.fillRect(-w*width/2,h*top,w*width,11)
+g.fillStyle='#636887';g.fillRect(-w*width/2,h*top+3,w*width,2)
+g.fillStyle='#dbac62';g.fillRect(-w*width/2,h*top+1,w*width,1);drift(0,h*top,w*width,snowDepth)}
+g.fillStyle='#020515bf';g.fillRect(-w*.29,h*.788,w*.58,h*.185)
+label('2027',h*.895,h*.093);label(active?'↔   SWIPE TO SPIN   •   TAP TO LIGHT':'ONE TIMES SQUARE',h*.956,12)
+if(camera<1){g.save();g.translate(0,y)
+let grad=g.createRadialGradient(-r*.35,-r*.45,0,0,0,r);grad.addColorStop(0,'#5545a1');grad.addColorStop(.8,'#12133a');grad.addColorStop(1,'#5686ca')
+g.shadowBlur=26;g.shadowColor='#78ccff';circle(0,0,r,grad);g.shadowBlur=0
+targets=[];let pts=dots.map(d=>[Math.sin(d.a+angle)*d.s*r,d.y*r,Math.cos(d.a+angle)*d.s])
+g.strokeStyle='#bddeff70';g.beginPath()
+dots.forEach((d,i)=>{let [x,b,z]=pts[i];if(z<0)return
+let col=i%cols,row=i-col,diag=row/cols%2?1:-1
+for(let n of [row+(col+1)%cols,i+cols,row+cols+(col+diag+cols)%cols]){let p=pts[n];if(p&&p[2]>=0&&Math.abs(p[0]-x)<r*.36){g.moveTo(x,b);g.lineTo(p[0],p[1])}}})
+g.stroke()
+dots.forEach((d,i)=>{let [x,b,z]=pts[i];if(z<0)return
+let lit=d.color>=0||mode==='done',size=r*(.012+.022*z)
+let color=d.color<0?['#ffcc43','#55faff','#ff66bf','#ac89ff'][i%4]:palette[d.color]
+if(active)targets.push({x:w/2+x,y:y+b,d,size})
+if(lit){
+circle(x,b,size*2.5,color+'44')
+circle(x,b,size*1.35,color)}
+circle(x,b,size*.77,lit?'white':'#93aadc')})
+g.restore();ballSnow(dt,y,mode==='done'||Math.abs(speed)>.08||drag?.moved)}
+if(mode==='play'){g.translate(0,y+r+23);g.fillStyle='#0d0b26';g.beginPath();g.roundRect(-52,-19,104,38,16);g.fill();label('0:'+String(Math.ceil(30*(1-f))).padStart(2,'0'),8,23,f>.8?'#ff9585':'white')}
+g.restore()
+if(mode==='done'&&elapsed<2700&&rand()<dt*6)launch(rand()<.5?.15:.85)
+for(let q of rockets){
+q.age+=dt
+let u=Math.min(1,q.age/q.duration)
+for(let j=16;j>=0;j--){
+let [x,y]=flight(q,Math.max(0,u-j*.009))
+circle(x,y,3-j*.16,j>5?'#ffa95799':'#fff6be')}
+if(u===1)burst(...flight(q,1))}
+rockets=rockets.filter(q=>q.age<q.duration)
+for(let p of sparks){p.x+=p.vx*dt;p.vy+=180*dt;p.y+=p.vy*dt;p.life-=dt;circle(p.x,p.y,Math.max(0,p.life*3),p.color)}
+sparks=sparks.filter(p=>p.life>0)
+requestAnimationFrame(frame)}
+c.onpointerdown=e=>{
+if(mode!=='play'||!e.isPrimary||performance.now()<begin)return
+speed=0
+let box=c.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top,hit=null,best=Infinity
+for(let p of targets){let dist=Math.hypot(x-p.x,y-p.y)
+if(dist<best&&dist<=Math.max(13,p.size*1.45)){best=dist;hit=p.d}}
+drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,hit}
+c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{
+if(!drag||drag.id!==e.pointerId)return
+if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return
+drag.moved=true
+let dx=e.clientX-drag.last;drag.last=e.clientX;angle+=dx/r;speed=Math.max(-3,Math.min(3,dx*20/r))}
+c.onpointerup=e=>{
+if(!drag||drag.id!==e.pointerId)return
+let d=drag.hit
+if(d&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8&&mode==='play'&&performance.now()<begin+30000){
+if(d.color<0)$('total').textContent=++score
+d.color=(d.color+1)%palette.length}
+drag=null}
+c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
+function play(){session++;watch?.();watch=null;mode='play';score=speed=angle=0;rockets=[];targets=[];sparks=[];dots.forEach(d=>d.color=-1);$('total').textContent=0;$('hud').hidden=false;$('end').hidden=true;$('stage').className='open';$('intro').inert=true;begin=performance.now()+1000;nextStar=begin+2100;meteor=null;powder=0;loose=[]}
+$('start').onsubmit=e=>{e.preventDefault();player=$('nick').value.trim();if(player){play();requestAnimationFrame(frame)}}
+$('again').onclick=()=>{play();requestAnimationFrame(frame)}
+$('back').onclick=()=>{session++;watch?.();mode='idle';$('stage').className='';$('intro').inert=false;$('end').hidden=$('hud').hidden=true}
+$('ranks').onclick=()=>board(false)
+function finish(){launch(.12);launch(.88);launch(.5);$('hud').hidden=true;board(true)}
+let local=[]
+try{local=JSON.parse(localStorage.nyeTap27||'[]')}catch{}
+function render(rows,status){$('status').textContent=status;$('list').replaceChildren();rows.sort((a,b)=>b.score-a.score).slice(0,100).forEach((p,i)=>{let row=document.createElement('div'),num=document.createElement('b');row.textContent=(i+1)+'. '+p.name;num.textContent=p.score;row.append(num);$('list').append(row)});if(!rows.length)$('list').textContent='No scores yet'}
+async function board(save){
+$('end').className=save?'tower':''
+$('end').style.transform=save?'translateY('+h*.9+'px)':'none'
+$('list').scrollTop=0
+let id=++session,entry={name:player,score}
+$('title').textContent=save?'Happy New Year!':'Midnight Spin';$('result').textContent=save?score+' lights':'';$('msg').textContent=save?'Nice spin, '+player+'!':'';$('again').hidden=!save;$('end').hidden=false
+if(save){local.push(entry);local.sort((a,b)=>b.score-a.score);local=local.slice(0,100);try{localStorage.nyeTap27=JSON.stringify(local)}catch{}}
+let fallback=()=>{if(id===session)render(local,'This device only • Shared scores unavailable')}
+fallback();if(location.protocol==='file:')return
+try{
+online??=Promise.all(['app','auth','database'].map(n=>import('https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'.js'))).then(async([a,b,d])=>{let app=a.initializeApp(firebaseConfig),auth=b.getAuth(app);await auth.authStateReady();let uid=(auth.currentUser||(await b.signInAnonymously(auth)).user).uid;return [d,d.ref(d.getDatabase(app),'nye2027Tap'),uid]})
+let [d,ref,uid]=await online
+if(save)await d.set(d.push(d.child(ref,uid)),entry)
+if(id!==session)return
+watch=d.onValue(ref,s=>{if(id===session)render(Object.values(s.val()||{}).flatMap(Object.values),'Live • Top 100 rounds')},fallback)
+}catch{online=null;fallback()}}
+</script></html>

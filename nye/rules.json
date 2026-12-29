@@ -1,0 +1,16 @@
+{
+ "rules": {
+  "nye2027Tap": {
+   ".read": "auth != null",
+   "$uid": {
+    "$round": {
+     ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.exists()",
+     ".validate": "newData.hasChildren(['name','score'])",
+     "name": {".validate":"newData.isString() && newData.val().length > 0 && newData.val().length <= 16"},
+     "score": {".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 480 && newData.val() % 1 == 0"},
+     "$other": {".validate":"false"}
+    }
+   }
+  }
+ }
+}
