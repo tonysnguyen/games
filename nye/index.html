@@ -147,10 +147,14 @@ let y=h*(.151-.06*approach-.12*exit+.092*descend)+4*Math.sin(seconds*3.4)
 let scale=Math.min(w/430,h/650,1.18)
 let power=smooth((seconds-12.35)/.42)*(1-smooth((seconds-14.95)/.45))
 let tilt=.14-.34*exit+.065*Math.sin(seconds*3)+.18*power
+let contact=null
 if(power>0){
+const lift=r*.105*power*(1+.09*Math.sin(seconds*13))
+ballY-=lift
 let sx=x-5*scale*Math.sin(tilt),sy=y+5*scale*Math.cos(tilt)
 let dx=w/2-sx,dy=ballY-sy,dist=Math.hypot(dx,dy)
 let ux=dx/dist,uy=dy/dist,len=dist-r*.88
+contact={lift,power,x:-ux*r,y:-uy*r,phase:(seconds-12.35)*1.25}
 let tx=sx+ux*len,ty=sy+uy*len
 g.save();g.globalCompositeOperation='lighter'
 g.globalAlpha=power*(.88+.12*Math.sin(seconds*9))
@@ -184,9 +188,22 @@ oval(0,0,28,4,'#725372')
 for(let i=-3;i<=3;i++){
 let bright=(Math.floor(seconds*6)+i)%7===0
 circle(i*7,2.2-i*i*.28,bright?2.3:1.5,bright?'white':i%2?'#ff92bf':'#84ffdf')}
-g.restore()}
+g.restore()
+return contact}
 // Side profile drawn in local coordinates, composited once through the haze.
 let monsterLayer
+// The torso reaches its lowest screen position when cos(2 * stride) peaks.
+function skylineDrop(stride,scale){
+ const stepSeconds=12.7*56/(w/scale+348)
+ const cycles=stride/Math.PI,beat=Math.round(cycles)
+ const offset=(cycles-beat)*stepSeconds
+ if(beat<1||beat*stepSeconds>=12.7||offset<=-.14||offset>=.235)return 0
+ const depth=Math.min(8,h*.0085,w*.018)
+ const blend=u=>u*u*(3-2*u)
+ if(offset<0)return depth*blend(1+offset/.14)
+ if(offset<.105)return depth*(1-1.28*blend(offset/.105))
+ return -.28*depth*(1-blend((offset-.105)/.13))
+}
 function godzilla(sec){
 if(sec<17.1||sec>=29.8)return
 let progress=(sec-17.1)/12.7,scale=h/405
@@ -240,6 +257,7 @@ g.save();g.globalAlpha=.42
 g.drawImage(monsterLayer,x-225*scale,hipOrigin-195*scale,360*scale,360*scale)
 g.restore()
 pursuit(sec,x,scale)
+return skylineDrop(stride,scale)
 }
 function pursuit(sec,monsterX,unit){
 if(sec<22.6||sec>=29.8)return
@@ -534,7 +552,7 @@ function hideBehindSill(x,y,width,height,s){
  circle(-.24*r,-.78*r,.46*r,ink)
  const glance=Math.sin(s*2.3)>.1?.25:0
  if(s%3.1>.14)for(const eye of [-.24,.36])circle((eye+glance)*r,.03*r,r*.135,'#ffefbd')
- g.fillRect(-width,-height,width*.74,height*2)
+ g.fillStyle=ink;g.fillRect(-width,-height,width*.74,height*2)
  g.restore()
 }
 function windowPane(p,x,y,width,height,t,distant=false){
@@ -1005,6 +1023,51 @@ function flight(q,u){
 return [w*(q.side+(q.target-q.side)*u),h*(.76-(.76-q.top)*u*(2-u))]}
 function burst(x,y){let color=['#ffce65','#ff6aaa','#70ffff'][Math.floor(rand()*3)]
 for(let i=0;i<65;i++){let a=rand()*tau,v=rand()*220;sparks.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),life:1,color})}}
+const entranceMs=2300,showIntroHero=!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+function rooftopIntro(t){
+ const remaining=(begin-t)/1000
+ if(remaining<=0||remaining>2.31)return
+ const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+ const aim=ease((1.18-remaining)/.26),fire=ease((.94-remaining)/.18)
+ const fly=Math.max(0,Math.min(1,(.74-remaining)/.72)),pull=fly*fly*(2-fly)
+ const launch=ease(fly*4),s=Math.min(w/350,h/680,1.45)
+ const x0=w*15.6/18,y0=h*(.58+.24*Math.abs(Math.sin(15*71)))
+ const x=x0+(w+72*s-x0)*pull,y=y0-s*(13*launch+105*pull+18*fly)
+ const ink='#030616',wind=t*.005
+ g.save();g.translate(x-w/2,y);g.scale(s,s)
+ function stroke(points,width,color=ink){
+   g.strokeStyle=color;g.lineWidth=width;g.lineJoin=g.lineCap='round';g.beginPath()
+   for(const [a,b] of points)g.lineTo(a,b)
+   g.stroke()
+ }
+ const handX=7+7*aim,handY=-16-21*aim
+ if(fire>0){
+   const tx=handX+fire*((w-x)/s+40-handX),ty=handY+fire*((y0-y)/s-203-handY)
+   stroke([[handX,handY],[tx,ty]],1.6)
+   stroke([[handX,handY],[tx,ty]],.65,'#c2d4f2')
+   if(fire<1)circle(tx,ty,1.6,'#ffda87')
+ }
+ // Anchor the cape at the shoulders and let the trailing tips move independently.
+ const sweep=launch*14,wave=3*Math.sin(wind),tip=4*Math.sin(wind-1.6)
+ g.fillStyle=ink
+ g.beginPath();g.moveTo(3,-31)
+ g.quadraticCurveTo(-6,-33,-8,-26)
+ g.bezierCurveTo(-11,-14,-14-sweep,-1+wave,-39-sweep,3+tip)
+ g.quadraticCurveTo(-31-sweep,4+tip,-26-sweep,3+tip)
+ g.lineTo(-35-sweep,10+wave)
+ g.quadraticCurveTo(-22-sweep,4+wave,-19-sweep,6+wave)
+ g.lineTo(-22-sweep,9+tip)
+ g.bezierCurveTo(-13-sweep,6+tip,-6,-1+launch*6,2,-4)
+ g.lineTo(5,-25);g.closePath();g.fill()
+ stroke([[-2,-15],[-4-6*launch,-8],[-5-10*launch,-1.6],[-3-10*launch,-1.6]],3.6)
+ stroke([[2,-15],[4,-8],[5-10*launch,-1.6],[7-10*launch,-1.6]],3.8)
+ g.save();g.translate(0,-16);g.rotate(.23*launch)
+ g.fill(new Path2D('M-5 3L-5 -6Q-9 -11 -6 -14L-2 -16L-2.2 -22L-.8 -20L1.7 -20L3 -22.5L3 -16L7 -14Q8 -11 5 -6L5 3Z'))
+ g.restore()
+ stroke([[5+2*launch,-28],[7+4*aim,-22-10*aim],[handX,handY]],3.2)
+ g.restore()
+}
+
 function frame(t){
 if(mode==='idle')return
 
@@ -1019,12 +1082,13 @@ let step=active?speed*dt:mode==='done'?dt*(2.4+1.6*Math.exp(-elapsed/900)):0;ang
 let y=h*.14+r+f*(h*.62-2*r)
 g.clearRect(0,0,w,h)
 for(let [x,b,z] of stars)circle(x*w,b*h,z,'#ffeaff99')
-if(active)godzilla((t-begin)/1000)
+const drop=active?(godzilla((t-begin)/1000)||0):0
 weather(t)
-if(active)saucer((t-begin)/1000,y)
+const beam=active?saucer((t-begin)/1000,y):null
+if(beam)y-=beam.lift
 let snowDepth=Math.min(6,Math.max(0,(t-begin)/4500))
 updateRooms(skyline,t)
-g.save();g.translate(0,-camera*h*.19);for(let i=0;i<18;i++){let x=w*i/18,b=h*(.58+.24*Math.abs(Math.sin(i*71)));g.fillStyle='#070b1a';g.fillRect(x,b,w/18+1,h);g.fillRect(x+7,b-17,2,18);drift(x+w/36,b,w/18,snowDepth*.44)
+g.save();g.translate(0,-camera*h*.19+(showIntroHero?drop:0));for(let i=0;i<18;i++){let x=w*i/18,b=h*(.58+.24*Math.abs(Math.sin(i*71)));g.fillStyle='#070b1a';g.fillRect(x,b,w/18+1,h);g.fillRect(x+7,b-17,2,18);drift(x+w/36,b,w/18,snowDepth*.44)
 for(let k=0;k<22;k++){
 let pane=skyline.panes[i*22+k],wx=x+w/18*(k%2?.59:.17),wy=b+6+Math.floor(k/2)*11,ww=w/18*.24
 if((i===1&&k>=4&&k<=7)||(i===16&&k>=8&&k<=11)){
@@ -1047,6 +1111,20 @@ label('2027',h*.895,h*.093);label(active?'↔   SWIPE TO SPIN   •   TAP TO LIG
 if(camera<1){g.save();g.translate(0,y)
 let grad=g.createRadialGradient(-r*.35,-r*.45,0,0,0,r);grad.addColorStop(0,'#5545a1');grad.addColorStop(.8,'#12133a');grad.addColorStop(1,'#5686ca')
 g.shadowBlur=26;g.shadowColor='#78ccff';circle(0,0,r,grad);g.shadowBlur=0
+if(beam){
+ g.save();g.globalCompositeOperation='lighter'
+ g.globalAlpha=beam.power
+ g.beginPath();g.arc(0,0,r,0,tau);g.clip()
+ const glow=g.createRadialGradient(beam.x,beam.y,0,beam.x,beam.y,r*.72)
+ glow.addColorStop(0,'#bdfff6ee');glow.addColorStop(.28,'#34ffd784');glow.addColorStop(1,'#17f3d000')
+ circle(beam.x,beam.y,r*.72,glow)
+ g.beginPath();g.arc(0,0,r,0,tau);g.clip()
+ const wave=beam.phase%1
+ g.globalAlpha=beam.power*.55*(1-wave)
+ g.lineWidth=r*.018;g.strokeStyle='#77ffe2'
+ g.beginPath();g.arc(beam.x,beam.y,r*2*wave,0,tau);g.stroke()
+ g.restore()
+}
 targets=[];let pts=dots.map(d=>[Math.sin(d.a+angle)*d.s*r,d.y*r,Math.cos(d.a+angle)*d.s])
 g.strokeStyle='#bddeff70';g.beginPath()
 dots.forEach((d,i)=>{let [x,b,z]=pts[i];if(z<0)return
@@ -1060,8 +1138,21 @@ if(active)targets.push({x:w/2+x,y:y+b,d,size})
 if(lit){
 circle(x,b,size*2.5,color+'44')
 circle(x,b,size*1.35,color)}
-circle(x,b,size*.77,lit?'white':'#93aadc')})
-g.restore();ballSnow(dt,y,mode==='done'||Math.abs(speed)>.08||drag?.moved)}
+circle(x,b,size*.77,lit?'white':'#93aadc')
+if(beam){
+ const distance=Math.hypot(x-beam.x,b-beam.y)/r
+ const pulse=Math.max(0,1-Math.abs(distance-2*(beam.phase%1))/.22)
+ const intensity=beam.power*Math.max(pulse*(1-distance*.38),1-distance*1.9)
+ if(intensity>0){
+   g.globalAlpha=intensity
+   circle(x,b,size*2.3,'#3effd977')
+   circle(x,b,size*1.15,'#b5fff2')
+   g.globalAlpha=1
+ }
+}
+})
+g.restore();ballSnow(dt,y,beam?.power>.35||mode==='done'||Math.abs(speed)>.08||drag?.moved)}
+if(mode==='play'&&t<begin&&showIntroHero)rooftopIntro(t)
 if(mode==='play'){g.globalAlpha=reveal;g.translate(0,y+r+23+8*(1-reveal));g.fillStyle='#0d0b26';g.beginPath();g.roundRect(-52,-19,104,38,16);g.fill();label('0:'+String(Math.ceil(30*(1-f))).padStart(2,'0'),8,23,f>.8?'#ff9585':'white')}
 g.restore()
 if(mode==='done'&&elapsed<2700&&rand()<dt*6)launch(rand()<.5?.15:.85)
@@ -1111,7 +1202,7 @@ if(d.color<0)$('total').textContent=++score
 d.color=(d.color+1)%palette.length}
 drag=null}
 c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
-function play(){resetBank();resetNeighbors();session++;watch?.();watch=null;mode='play';score=speed=angle=0;rockets=[];targets=[];sparks=[];dots.forEach(d=>d.color=-1);$('total').textContent=0;$('hud').hidden=false;$('end').hidden=true;$('stage').className='open';$('intro').inert=true;$('hud').style.opacity='0';begin=performance.now()+1000;nextStar=begin+2100;meteor=null;powder=0;loose=[]}
+function play(){resetBank();resetNeighbors();session++;watch?.();watch=null;mode='play';score=speed=angle=0;rockets=[];targets=[];sparks=[];dots.forEach(d=>d.color=-1);$('total').textContent=0;$('hud').hidden=false;$('end').hidden=true;$('stage').className='open';$('intro').inert=true;$('hud').style.opacity='0';begin=performance.now()+(showIntroHero?entranceMs:1000);nextStar=begin+2100;meteor=null;powder=0;loose=[]}
 $('start').onsubmit=e=>{e.preventDefault();player=$('nick').value.trim();if(player){play();requestAnimationFrame(frame)}}
 $('again').onclick=()=>{play();requestAnimationFrame(frame)}
 $('back').onclick=()=>{resetBank();session++;watch?.();mode='idle';$('stage').className='';$('intro').inert=false;$('end').hidden=$('hud').hidden=true}
