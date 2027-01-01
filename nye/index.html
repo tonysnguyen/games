@@ -82,6 +82,27 @@ p{font:500 15px/1.5 system-ui;margin:2.5vh auto}form,article{width:min(100%,340p
 }
 @media(prefers-reduced-motion:reduce){.tower .snowcap{animation:none}}
 .tower .actions,.tower .billboard{touch-action:none;user-select:none;-webkit-user-select:none}
+/* Steel billboard rail and individual upward-facing floodlights */
+.lightRig{display:none}
+.tower .billboard{isolation:isolate;border-color:#596076 #2d3346 #161b2d;box-shadow:0 0 0 2px #090b19,0 5px 0 #282d41,0 7px 0 #060815,0 12px 14px #0009,inset 0 0 0 1px #dba85e,inset 0 0 20px #df744522}
+.tower .billboard:after{content:none}
+.tower .billboard :is(small,h2,strong,p){position:relative;z-index:1;text-shadow:0 2px 3px #09071f,0 0 10px #fda54b44}
+.tower .lightRig{display:block;position:absolute;inset:0;pointer-events:none}
+.lightRig:before{content:"";position:absolute;bottom:-5px;left:-1%;right:-1%;height:6px;background:linear-gradient(#9196a5 0 12%,#424960 15% 40%,#151929 44% 80%,#070919 80%);border:1px solid #080a18;border-radius:2px}
+.flood{position:absolute;bottom:0;height:100%;width:20%;left:var(--x)}
+.flood:before{content:"";position:absolute;bottom:-6px;left:50%;width:20px;height:6px;transform:translateX(-50%);border-radius:2px;background:#101524;box-shadow:inset 0 1px #646c85}
+.cone{position:absolute;inset:0 -41% 2%;overflow:hidden;filter:blur(3px);transform:skewX(var(--lean));transform-origin:bottom}
+.cone:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 100% at 50% 100%,#ffedadd9, #ffc46a55 34%,#ffcd7c24 66%,transparent 100%);clip-path:polygon(0 0,100% 0,57% 100%,43% 100%)}
+.housing{position:absolute;bottom:-4px;left:50%;margin-left:-9px;width:18px;height:10px;background:linear-gradient(#51586b,#171d2c);border:1px solid #070918;border-radius:2px 2px 4px 4px;transform-origin:50% 100%}
+.housing:before{content:"";position:absolute;inset:1px 1px 2px;background:#333649;border-radius:1px}
+.lens{position:absolute;inset:1px 1px 3px;border-radius:1px;background:#fffce2;box-shadow:0 0 4px #ffce66,0 -3px 9px #ffbd45}
+.loose .fault :is(.cone,.lens){animation:burnOut .38s var(--delay) linear forwards}
+.loose .fault .housing{animation:knockLoose .58s var(--delay) ease-out forwards}
+.loose .fault .housing:after{content:"";position:absolute;left:7px;top:2px;width:2px;height:2px;background:#fff;opacity:0;animation:spit .32s var(--delay) ease-out}
+@keyframes burnOut{0%,33%,64%{opacity:1}20%,48%,72%,100%{opacity:0}57%{opacity:.55}}
+@keyframes knockLoose{0%{transform:rotate(0)}34%{transform:rotate(var(--tilt)) translateY(3px)}65%{transform:rotate(0)}100%{transform:rotate(var(--tilt))}}
+@keyframes spit{0%{opacity:1;box-shadow:0 0 7px 3px #fff6af}55%{opacity:1}100%{opacity:0;box-shadow:-11px -8px #ffc04c,9px -11px #fffbc6,15px 4px #ffd56c,-6px 7px #ff992e,3px -15px #ffcf73}}
+@media(prefers-reduced-motion:reduce){.loose .fault :is(.cone,.lens){animation:none;opacity:0}.loose .fault .housing,.loose .fault .housing:after{animation:none}}
 </style>
 <main id=stage><canvas id=sky></canvas><div id=hud hidden><small>Lights lit</small><strong id=total>0</strong></div>
 <div class=drape></div><div class=drape id=right></div>
@@ -89,17 +110,16 @@ p{font:500 15px/1.5 system-ui;margin:2.5vh auto}form,article{width:min(100%,340p
 <p>Tap a bulb to light it. Tap again to recolor.<br>Swipe to spin and find more bulbs.</p>
 <form id=start><input id=nick placeholder="Enter your name" aria-label="Leaderboard name" maxlength=16 required pattern=".*\S.*" autocomplete=off><button>Start New Year’s Eve ✦</button></form>
 <button class=link id=ranks>View leaderboard</button></section>
-<section id=end hidden><article><header class=billboard><svg class="snowcap" aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none"><path fill="#bbd5ed" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q297 13 286 12H245Q240 16 235 12H78Q70 15 64 12H6Z"/><path fill="#f5fbff" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q243 9 196 10T83 10Q33 9 0 11"/></svg><small>✦　2027　✦</small><h2 id=title></h2><strong id=result></strong><p id=msg></p></header><div class=standings><div id=list role="region" aria-label="Leaderboard"></div><div id=status></div></div><footer class=actions><button class=link id=back><svg class="snowcap" aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none"><path fill="#bbd5ed" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q297 13 286 12H245Q240 16 235 12H78Q70 15 64 12H6Z"/><path fill="#f5fbff" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q243 9 196 10T83 10Q33 9 0 11"/></svg>Back to curtains</button><button id=again><svg class="snowcap" aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none"><path fill="#bbd5ed" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q297 13 286 12H245Q240 16 235 12H78Q70 15 64 12H6Z"/><path fill="#f5fbff" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q243 9 196 10T83 10Q33 9 0 11"/></svg>Play again</button></footer></article></section><canvas id="powderLayer" aria-hidden="true" style="pointer-events:none;z-index:6"></canvas></main>
+<section id=end hidden><article><header class=billboard><div class="lightRig" aria-hidden="true"><span class="flood" style="--x:0%;--lean:-8deg;--delay:.49s;--tilt:-19deg"><i class="cone"></i><i class="housing"><i class="lens"></i></i></span><span class="flood fault" style="--x:20%;--lean:-4deg;--delay:.49s;--tilt:-19deg"><i class="cone"></i><i class="housing"><i class="lens"></i></i></span><span class="flood" style="--x:40%;--lean:0deg;--delay:.49s;--tilt:-19deg"><i class="cone"></i><i class="housing"><i class="lens"></i></i></span><span class="flood" style="--x:60%;--lean:4deg;--delay:.49s;--tilt:-19deg"><i class="cone"></i><i class="housing"><i class="lens"></i></i></span><span class="flood fault" style="--x:80%;--lean:8deg;--delay:.31s;--tilt:27deg"><i class="cone"></i><i class="housing"><i class="lens"></i></i></span></div><svg class="snowcap" aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none"><path fill="#bbd5ed" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q297 13 286 12H245Q240 16 235 12H78Q70 15 64 12H6Z"/><path fill="#f5fbff" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q243 9 196 10T83 10Q33 9 0 11"/></svg><small>✦　2027　✦</small><h2 id=title></h2><strong id=result></strong><p id=msg></p></header><div class=standings><div id=list role="region" aria-label="Leaderboard"></div><div id=status></div></div><footer class=actions><button class=link id=back><svg class="snowcap" aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none"><path fill="#bbd5ed" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q297 13 286 12H245Q240 16 235 12H78Q70 15 64 12H6Z"/><path fill="#f5fbff" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q243 9 196 10T83 10Q33 9 0 11"/></svg>Back to curtains</button><button id=again><svg class="snowcap" aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none"><path fill="#bbd5ed" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q297 13 286 12H245Q240 16 235 12H78Q70 15 64 12H6Z"/><path fill="#f5fbff" d="M0 11Q3 6 19 7Q32 0 55 5Q68 1 87 7Q110 9 137 6Q157 1 175 5Q208 -3 229 6Q245 4 255 7Q287 3 300 11Q243 9 196 10T83 10Q33 9 0 11"/></svg>Play again</button></footer></article></section><canvas id="powderLayer" aria-hidden="true" style="pointer-events:none;z-index:6"></canvas></main>
 <script>
 const firebaseConfig = {
- apiKey:"AIzaSyB3gFzKBn-Bycboo0AvW0wvADcuVti7I30",
- authDomain:"poker-night-4ae55.firebaseapp.com",
- databaseURL:"https://poker-night-4ae55-default-rtdb.firebaseio.com",
- projectId:"poker-night-4ae55",
- storageBucket:"poker-night-4ae55.firebasestorage.app",
- messagingSenderId:"808982864631",
- appId:"1:808982864631:web:9c11df61af582da72469f2"
-};
+    apiKey:"AIzaSyCFW1U5NURzx9zNa0EQAjIJijTGwx4no7E",
+    authDomain:"tony-arcade.firebaseapp.com",
+    projectId:"tony-arcade",
+    storageBucket:"tony-arcade.firebasestorage.app",
+    messagingSenderId:"88041829355",
+    appId:"1:88041829355:web:56d7048e7c842d14e99fae"
+  };
 const $=id=>document.getElementById(id), c=$('sky'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random
 let w,h,r,mode='idle',angle=0,speed=0,score=0,begin=0,last=0,drag=null,player='',sparks=[],online=null,watch=null,session=0
 function resize(){w=c.clientWidth;h=c.clientHeight;r=Math.min(w*.39,h*.188);let d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}
@@ -679,7 +699,7 @@ walkers.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAACHwAAALUCAYAAABzDbdRA
 function streetScene(s){
  walkersOnScreen.length=0
  const taxiTime=s-cycleStart-chaseAt-(route.get(buttonRoom)?.delay??Infinity)
- const crash=taxiTime-1.05
+ const crash=taxiTime-.74
  const lastRoom=route.get(exitPane)
  const age=lastRoom?s-cycleStart-chaseAt-lastRoom.delay-.55:-10
  const clamp=v=>Math.max(0,Math.min(1,v))
@@ -737,12 +757,19 @@ function streetScene(s){
  const cabX=-door*.97-71*unit
  if(taxiTime>=0){
  const from=-w/2-74*unit
- const drive=clamp(taxiTime/1.05)
- const jolt=crash>=0&&crash<.52?Math.sin(crash*19)*Math.exp(-crash*8):0
- const carX=from+(cabX-from)*drive+unit*9*jolt
- const carY=1+unit*(9*(1-drive)-3*jolt)
- g.save();g.translate(carX,carY)
- g.rotate(.115*(1-drive)+.075*jolt)
+ // Contact at the pane, then momentum carries the nose through the glass.
+ const approach=clamp(taxiTime/.74)
+ const drive=approach*(.48+.52*approach)
+ const punch=clamp(crash/.095)
+ const kick=crash<=0||crash>=.24?0:Math.sin(Math.PI*crash/.24)
+ const recoil=crash<.095?0:Math.cos((crash-.095)*23)*Math.exp(-(crash-.095)*9)*(1-smooth((crash-.35)/.17))
+ const offset=crash<.095?-18+27*(1-(1-punch)**2):9*recoil
+ const carX=from+(cabX-from)*drive+unit*offset
+ const carY=1+unit*(10-8*drive-2*punch-9*kick)
+ g.save()
+ g.beginPath();g.rect(-w/2,-h,w/2-door*.97,h*2);g.clip()
+ g.translate(carX,carY)
+ g.rotate(.18*(1-drive)+.09*kick)
  g.scale(.8*unit,.8*unit)
  const ink='#101729'
  function cab(d,color,weight=1.7){
@@ -815,12 +842,12 @@ function streetScene(s){
  if(crash<.76){
    const u=crash
    g.globalAlpha=1-smooth((u-.34)/.42)
-   if(u<.12)circle(-13,-24,18*(1-u/.12),'#e5fbffbc')
+   if(u<.12)circle(-19,-24,25*(1-u/.12),'#e5fbffbc')
    for(let k=0;k<24;k++){
-     const vx=65*Math.sin(k*27.1)-20,vy=-35-95*Math.abs(Math.sin(k*12.1))
+     const vx=85*Math.sin(k*27.1)-32,vy=-35-95*Math.abs(Math.sin(k*12.1))
      const y=-14-(k%5)*5+vy*u+310*u*u
      if(y>6)continue
-     g.save();g.translate(-12+vx*u,y);g.rotate(k+u*vx*.28)
+     g.save();g.translate(-19+vx*u,y);g.rotate(k+u*vx*.28)
      const size=.5+(k%6)*.17
      g.scale(size,size)
      cab('M-1 -3L2 0L-1 4Z',k%2?'#ddfaff':'#91c7e5',0)
@@ -1260,10 +1287,15 @@ $('again').onclick=()=>{play();requestAnimationFrame(frame)}
 $('back').onclick=()=>{resetBank();session++;watch?.();mode='idle';$('stage').className='';$('intro').inert=false;$('end').hidden=$('hud').hidden=true}
 $('ranks').onclick=()=>board(false)
 function finish(){launch(.12);launch(.88);launch(.5);$('hud').hidden=true;board(true)}
-const roundPrefix='launch2027_'
-function currentRounds(users){
- return Object.values(users||{}).flatMap(rounds=>Object.entries(rounds||{})
-   .filter(([key])=>key.startsWith(roundPrefix)).map(([,entry])=>entry))
+// Shared arcade leaderboard. Keep each year's rounds separate.
+async function connectArcade(){
+ const [appSDK,authSDK,d]=await Promise.all(['app','auth','firestore'].map(n=>import('https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'.js')))
+ const app=appSDK.initializeApp(firebaseConfig,'midnight-spin')
+ const auth=authSDK.getAuth(app)
+ await auth.authStateReady()
+ const user=auth.currentUser||(await authSDK.signInAnonymously(auth)).user
+ const rounds=d.collection(d.getFirestore(app),'nye2027Scores')
+ return {d,rounds,uid:user.uid}
 }
 let local=[]
 try{local=JSON.parse(localStorage.nyeTap27Launch||'[]')}catch{}
@@ -1360,17 +1392,39 @@ $('list').scrollTop=0
 let id=++session,entry={name:player,score}
 $('title').textContent=save?'Happy New Year!':'Midnight Spin';$('result').textContent=save?score+' lights':'';$('msg').textContent=save?'Nice spin, '+player+'!':'';$('again').hidden=!save;$('end').hidden=false
 if(save){local.push(entry);local.sort((a,b)=>b.score-a.score);local=local.slice(0,100);try{localStorage.nyeTap27Launch=JSON.stringify(local)}catch{}}
-let fallback=()=>{if(id===session)render(local,'This device only • Shared scores unavailable')}
-fallback();if(location.protocol==='file:')return
-try{
-online??=Promise.all(['app','auth','database'].map(n=>import('https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'.js'))).then(async([a,b,d])=>{let app=a.initializeApp(firebaseConfig),auth=b.getAuth(app);await auth.authStateReady();let uid=(auth.currentUser||(await b.signInAnonymously(auth)).user).uid;return [d,d.ref(d.getDatabase(app),'nye2027Tap'),uid]})
-let [d,ref,uid]=await online
-if(save){
- const rounds=d.child(ref,uid)
- const key=roundPrefix+d.push(rounds).key
- await d.set(d.child(rounds,key),entry)
+watch?.();watch=null
+if(location.protocol==='file:'){render(local,'This device only • Open the hosted game to share');return}
+render(local,'Connecting to Arcade…')
+let failed=false, pending=save
+function failure(e){
+ if(id!==session)return
+ failed=true
+ const reason=e.code==='permission-denied'?'Firestore access denied':e.code?.startsWith('auth/')?'Sign-in failed':'Connection failed'
+ render(local,'This device only • '+reason)
+ console.warn('Arcade leaderboard',e.code||e.name)
 }
-if(id!==session)return
-watch=d.onValue(ref,s=>{if(id===session)render(currentRounds(s.val()),'Live • Top 100 rounds')},fallback)
-}catch{online=null;fallback()}}
+try{
+ online??=connectArcade().catch(e=>{online=null;throw e})
+ const {d,rounds,uid}=await online
+ let latest=null
+ function update(){
+   if(id!==session||!latest)return
+   const status=latest.metadata.fromCache?'Offline • Cached scores':failed?'Arcade • Score not shared':pending?'Arcade • Saving score…':'Live • Top 100 rounds'
+   render(latest.docs.map(doc=>doc.data()),status)
+ }
+ if(save){
+   d.addDoc(rounds,{...entry,uid,createdAt:d.serverTimestamp()}).then(()=>{pending=false;update()},e=>{
+     if(id!==session)return
+     pending=false;failed=true
+     if(latest)update();else failure(e)
+   })
+ }
+ if(id!==session)return
+ const best=d.query(rounds,d.orderBy('score','desc'),d.limit(100))
+ watch=d.onSnapshot(best,{includeMetadataChanges:true},snapshot=>{
+    if(snapshot.metadata.fromCache&&snapshot.empty){if(!failed&&id===session)render(local,'This device • Connecting to Arcade…');return}
+    latest=snapshot;update()
+ },e=>{latest=null;failure(e)})
+}catch(e){failure(e)}
+}
 </script></html>
